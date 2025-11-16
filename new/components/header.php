@@ -59,6 +59,9 @@ if (isset($_SESSION['user_id'])) {
                 <a href="view_products.php">
                     <p class="p1">Products</p>
                 </a>
+                <a href="contact_us.php">
+                    <p class="p1">Contact Us</p>
+                </a>
                 <?php if (isset($_SESSION['user_id'])): ?>
                     <a href="orders.php">
                         <p class="p1">My Orders</p>
