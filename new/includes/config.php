@@ -1,3 +1,3 @@
 <?php
-define('BASE_URL', 'http://localhost/new/'); // adjust if needed
+define('BASE_URL', 'http://localhost/phpass/new/'); // adjust if needed
 ?>
