@@ -13,7 +13,7 @@ include_once __DIR__ . '/../includes/connect.php';
 <head>
   <meta charset="UTF-8">
   <title>Admin Dashboard</title>
-  <link rel="stylesheet" href="<?= BASE_URL ?>new/css/sidebar.css">
+  <link rel="stylesheet" href="<?= BASE_URL ?>css/sidebar.css">
   <link href='https://unpkg.com/boxicons@2.0.7/css/boxicons.min.css' rel='stylesheet'>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
@@ -30,7 +30,7 @@ include_once __DIR__ . '/../includes/connect.php';
 
     <!-- Common for Admin, Manager & Staff -->
     <li>
-      <a href="<?= BASE_URL ?>new/shared/employees_home.php">
+      <a href="<?= BASE_URL ?>shared/employees_home.php">
         <i class='bx bx-grid-alt'></i>
         <span class="links_name">Dashboard</span>
       </a>
@@ -38,7 +38,7 @@ include_once __DIR__ . '/../includes/connect.php';
     </li>
 
     <li>
-      <a href="<?= BASE_URL ?>new/shared/crud_product.php">
+      <a href="<?= BASE_URL ?>shared/crud_product.php">
         <i class='bx bx-box'></i>
         <span class="links_name">Products</span>
       </a>
@@ -59,7 +59,7 @@ include_once __DIR__ . '/../includes/connect.php';
     <!-- Manager only -->
     <?php if ($_SESSION['user_role'] === 'manager'): ?>
       <li>
-        <a href="<?= BASE_URL ?>new/shared/crud_users.php">
+        <a href="<?= BASE_URL ?>shared/crud_users.php">
           <i class='bx bx-user'></i>
           <span class="links_name">Manage Staff</span>
         </a>
@@ -68,7 +68,7 @@ include_once __DIR__ . '/../includes/connect.php';
     <?php endif; ?>
 
     <li>
-      <a href="<?= BASE_URL ?>new/shared/edit_profile.php">
+      <a href="<?= BASE_URL ?>shared/edit_profile.php">
         <i class='bx bx-user-circle'></i>
         <span class="links_name">Profile</span>
       </a>
