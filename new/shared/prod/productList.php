@@ -64,6 +64,7 @@ $products = $fetch_products->fetchAll(PDO::FETCH_ASSOC);
                <th>ID</th>
                <th>Image</th>
                <th>Name</th>
+               <th>Category</th>
                <th>Description</th>
                <th>Price</th>
                <th>Stock</th>
@@ -87,6 +88,7 @@ $products = $fetch_products->fetchAll(PDO::FETCH_ASSOC);
                      </div>
                   </td>
                   <td><?= htmlspecialchars($product['name']); ?></td>
+                  <td><?= htmlspecialchars($product['category']); ?></td>
                   <td><?= htmlspecialchars($product['description']); ?></td>
                   <td>$<?= htmlspecialchars(number_format($product['price'], 2)); ?></td>
                   <td><?= $product['stock']; ?></td>

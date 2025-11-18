@@ -8,13 +8,13 @@ if (!isset($_SESSION['user_id'])) {
    exit();
 }
 
-$_err = [];
 
 // --- ADD PRODUCT ---
 if (isset($_POST['add'])) {
    $admin_id = $_SESSION['user_id'];
 
    $name = filter_var($_POST['name'], FILTER_SANITIZE_STRING);
+   $categoryValue = filter_var($_POST['category'], FILTER_SANITIZE_STRING);
    $description = filter_var($_POST['description'], FILTER_SANITIZE_STRING);
    $price = filter_var($_POST['price'], FILTER_SANITIZE_NUMBER_FLOAT, FILTER_FLAG_ALLOW_FRACTION);
    $stock = filter_var($_POST['stock'], FILTER_SANITIZE_NUMBER_INT);
@@ -46,8 +46,11 @@ if (isset($_POST['add'])) {
 
    if (empty($_err)) {
       try {
-         $add_product = $conn->prepare("INSERT INTO `products` (name, description, price, stock, status, product_image) VALUES (?, ?, ?, ?, ?, ?)");
-         $add_product->execute([$name, $description, $price, $stock, $status, $image_new_name]);
+         $add_product = $conn->prepare("INSERT INTO `products` 
+         (name, category, description, price, stock, status, product_image) VALUES (?, ?, ?, ?, ?, ?, ?)");
+
+         $add_product->execute([$name, $categoryValue, $description, $price, $stock, $status, $image_new_name]);
+
 
          $product_id = $conn->lastInsertId();
 
@@ -55,7 +58,7 @@ if (isset($_POST['add'])) {
          $log_action = $conn->prepare("INSERT INTO `admin_actions` (user_id, action_type, description) VALUES (?, 'add', ?)");
          $log_action->execute([$admin_id, 'Added new product ID: ' . $product_id]);
 
-         echo "<script>alert('Product added successfully!'); window.location.href='crud_product.php';</script>";
+         echo "<script>alert('Product added successfully!'); window.location.href='productList.php';</script>";
          exit();
       } catch (PDOException $e) {
          $_err['db'] = "Database error: " . $e->getMessage();
@@ -91,6 +94,15 @@ if (isset($_POST['add'])) {
             </div>
 
             <div class="input-group">
+               <label for="category">Category:</label>
+               <select name="category" id="category" required>
+                  <?php foreach ($category as $cat_value): ?>
+                     <option value="<?= $cat_value; ?>"><?= $cat_value; ?></option>
+                  <?php endforeach; ?>
+               </select>
+            </div>
+
+            <div class="input-group">
                <span class="icon"><i class="fa-solid fa-file-lines"></i></span>
                <input type="text" name="description" placeholder="Enter product description (optional)" maxlength="255">
             </div>
@@ -123,7 +135,7 @@ if (isset($_POST['add'])) {
          </form>
 
          <br>
-         
+
          <a href="productList.php" style="text-decoration: none;color:white">
             <button class="popup-trigger" style="border-radius: 10px;background-color:black;width:10%">Back</button></a>
       </div>

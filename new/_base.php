@@ -90,3 +90,13 @@ function err($key)
         echo '<span></span>';
     }
 }
+
+// ============================================================================
+// Global Constants and Variables
+// ============================================================================
+$category= [
+    "Flowers" => "Flowers",
+    "GraduationGown" => "GraduationGown",
+    "GraduationScroll" => "GraduationScroll",
+    "Dolls" => "Dolls",
+];
