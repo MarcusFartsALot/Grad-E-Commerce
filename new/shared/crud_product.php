@@ -1,6 +1,6 @@
 <?php
 include '../components/employees_sidebar.php';
-
+include '../_base.php';
 // Ensure only admins can access
 if (!isset($_SESSION['user_id'])) {
    header("Location: login.php");
@@ -53,6 +53,10 @@ if (isset($_POST['add'])) {
    $image_folder = '../images/';
    $image_new_name = '';
 
+   if (empty($name)) {
+      $_err['fields'] = "All fields are required.";
+   }
+
    if (!empty($image_name)) {
       $ext = pathinfo($image_name, PATHINFO_EXTENSION);
       $image_new_name = uniqid('prod_', true) . '.' . $ext;
@@ -64,19 +68,24 @@ if (isset($_POST['add'])) {
 
       move_uploaded_file($image_tmp_name, $target_file);
    }
+   if (empty($_err)) {
+      try {
+         // Insert product
+         $add_product = $conn->prepare("INSERT INTO `products` (name, description, price, stock, status, product_image) VALUES (?, ?, ?, ?, ?, ?)");
+         $add_product->execute([$name, $description, $price, $stock, $status, $image_new_name]);
 
-   // Insert product
-   $add_product = $conn->prepare("INSERT INTO `products` (name, description, price, stock, status, product_image) VALUES (?, ?, ?, ?, ?, ?)");
-   $add_product->execute([$name, $description, $price, $stock, $status, $image_new_name]);
+         $product_id = $conn->lastInsertId();
 
-   $product_id = $conn->lastInsertId();
+         // Log action
+         $log_action = $conn->prepare("INSERT INTO `admin_actions` (user_id, action_type, description) VALUES (?, 'add', ?)");
+         $log_action->execute([$admin_id, 'Added new product ID: ' . $product_id]);
 
-   // Log action
-   $log_action = $conn->prepare("INSERT INTO `admin_actions` (user_id, action_type, description) VALUES (?, 'add', ?)");
-   $log_action->execute([$admin_id, 'Added new product ID: ' . $product_id]);
-
-   echo "<script>alert('Product added successfully!'); window.location.href='crud_product.php';</script>";
-   exit();
+         echo "<script>alert('Product added successfully!'); window.location.href='crud_product.php';</script>";
+         exit();
+      } catch (PDOException $e) {
+         $_err['db'] = "Database error: " . $e->getMessage();
+      }
+   }
 }
 
 // --- FETCH ALL PRODUCTS ---
@@ -108,10 +117,12 @@ $products = $fetch_products->fetchAll(PDO::FETCH_ASSOC);
                   <form action="" method="POST" enctype="multipart/form-data" class="product_form">
                      <div class="close-container"><span class="close-btn">&times;</span></div>
                      <h2>Add Product</h2>
+                     
+                     <?php err('fields'); ?><br><br>
 
                      <div class="input-group">
                         <span class="icon"><i class="fa-solid fa-box"></i></span>
-                        <input type="text" name="name" placeholder="Enter product name" required maxlength="100">
+                        <input type="text" name="name" id="name" placeholder="Enter product name"><br><br>
                      </div>
 
                      <div class="input-group">
@@ -199,6 +210,14 @@ $products = $fetch_products->fetchAll(PDO::FETCH_ASSOC);
    </section>
 
    <script src="../js/popup.js"></script>
+   <?php if (!empty($_err)): ?>
+      <script>
+         document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('popup-overlay').style.display = 'flex';
+         });
+      </script>
+   <?php endif; ?>
+
 </body>
 
 </html>

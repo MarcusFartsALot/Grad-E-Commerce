@@ -2,6 +2,10 @@ section {
    padding: 2.5rem 2rem;
 }
 
+.err {
+    color: red;
+}
+
 .product-header {
    display: flex;
    justify-content: space-between;

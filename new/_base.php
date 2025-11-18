@@ -32,6 +32,13 @@ function post($key, $value = null)
     return is_array($value) ? array_map('trim', $value) : trim($value);
 }
 
+// Obtain REQUEST (GET and POST) parameter
+function req($key, $value = null)
+{
+    $value = $_REQUEST[$key] ?? $value;
+    return is_array($value) ? array_map('trim', $value) : trim($value);
+}
+
 // Set or get temporary session variable
 function temp($key, $value = null)
 {
@@ -66,3 +73,20 @@ function html_text($key, $attr = '', $value = '')
     echo "<input type='text' id='$key' name='$key' value='$value' $attr>";
 }
 
+// ============================================================================
+// Error Handlings
+// ============================================================================
+
+// Global error array
+$_err = [];
+
+// Generate <span class='err'>
+function err($key)
+{
+    global $_err;
+    if ($_err[$key] ?? false) {
+        echo "<span class='err'>$_err[$key]</span>";
+    } else {
+        echo '<span></span>';
+    }
+}
