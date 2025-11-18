@@ -99,4 +99,5 @@ $category= [
     "GraduationGown" => "GraduationGown",
     "GraduationScroll" => "GraduationScroll",
     "Dolls" => "Dolls",
+    "Hats"=> "Hats",
 ];
