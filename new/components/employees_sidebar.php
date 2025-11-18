@@ -1,5 +1,5 @@
 <?php
-include '../includes/auth.php';
+include 'C:\xampp\htdocs\PHPASS\new\includes\auth.php';
 // Allow only admin or manager
 requireRoles(['admin', 'manager', 'staff']);
 
@@ -38,7 +38,7 @@ include_once __DIR__ . '/../includes/connect.php';
     </li>
 
     <li>
-      <a href="<?= BASE_URL ?>shared/crud_product.php">
+      <a href="<?= BASE_URL ?>shared/prod/productList.php">
         <i class='bx bx-box'></i>
         <span class="links_name">Products</span>
       </a>

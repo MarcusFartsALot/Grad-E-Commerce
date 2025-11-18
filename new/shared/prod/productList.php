@@ -1,0 +1,120 @@
+<?php
+include '../../components/employees_sidebar.php';
+include '../../_base.php';
+// Ensure only admins can access
+if (!isset($_SESSION['user_id'])) {
+   header("Location: login.php");
+   exit();
+}
+
+// --- DELETE PRODUCT ---
+if (isset($_POST['delete'])) {
+   $id = filter_var($_POST['product_id'], FILTER_SANITIZE_NUMBER_INT);
+   $admin_id = $_SESSION['user_id'];
+
+   $check_product = $conn->prepare("SELECT * FROM `products` WHERE product_id = ?");
+   $check_product->execute([$id]);
+
+   if ($check_product->rowCount() > 0) {
+      // Delete image file if exists 
+      $product = $check_product->fetch(PDO::FETCH_ASSOC);
+      if (!empty($product['product_image']) && file_exists('../images/' . $product['product_image'])) {
+         unlink('../images/' . $product['product_image']);
+      }
+
+      // Log before delete
+      $log_action = $conn->prepare("INSERT INTO `admin_actions` (user_id, action_type, description) VALUES (?, 'delete', ?)");
+      $log_action->execute([$admin_id, 'Deleted product ID: ' . $id]);
+
+      // Delete product
+      $delete_product = $conn->prepare("DELETE FROM `products` WHERE product_id = ?");
+      $delete_product->execute([$id]);
+
+      echo "<script>alert('Product deleted successfully!'); window.location.href='productList.php';</script>";
+      exit();
+   } else {
+      echo "<script>alert('Product not found!');</script>";
+   }
+}
+
+// --- FETCH ALL PRODUCTS ---
+$fetch_products = $conn->prepare("SELECT * FROM `products` ORDER BY created_at DESC");
+$fetch_products->execute();
+$products = $fetch_products->fetchAll(PDO::FETCH_ASSOC);
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+   <meta charset="UTF-8">
+   <title>Manage Products</title>
+   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css">
+   <link rel="stylesheet" href="../../css/crud_product.css">
+</head>
+
+<body>
+   <section class="home-section">
+      <a href="add_prod.php" style="text-decoration: none;color:white">
+         <button class="popup-trigger" style="border-radius: 10px;">+ Add Product</button></a>
+      <!-- PRODUCT TABLE -->
+      <table>
+         <thead>
+            <tr>
+               <th>ID</th>
+               <th>Image</th>
+               <th>Name</th>
+               <th>Description</th>
+               <th>Price</th>
+               <th>Stock</th>
+               <th>Status</th>
+               <th>Created At</th>
+               <th>Update</th>
+               <th>Delete</th>
+            </tr>
+         </thead>
+         <tbody>
+            <?php foreach ($products as $product): ?>
+               <tr>
+                  <td><?= $product['product_id']; ?></td>
+                  <td>
+                     <div class="image-container">
+                        <?php if (!empty($product['product_image'])): ?>
+                           <img src="../../images/<?= htmlspecialchars($product['product_image']); ?>" alt="Product Image">
+                        <?php else: ?>
+                           <img src="../../images/default.png" alt="No Image">
+                        <?php endif; ?>
+                     </div>
+                  </td>
+                  <td><?= htmlspecialchars($product['name']); ?></td>
+                  <td><?= htmlspecialchars($product['description']); ?></td>
+                  <td>$<?= htmlspecialchars(number_format($product['price'], 2)); ?></td>
+                  <td><?= $product['stock']; ?></td>
+                  <td><?= ucfirst($product['status']); ?></td>
+                  <td><?= $product['created_at']; ?></td>
+                  <td><a href="update_product.php?id=<?= $product['product_id']; ?>" class="btn edit">Update</a></td>
+                  <td>
+                     <form action="" method="POST">
+                        <input type="hidden" name="product_id" value="<?= $product['product_id']; ?>">
+                        <input type="submit" class="btn delete" name="delete" value="Delete"
+                           onclick="return confirm('Are you sure you want to delete this product?');">
+                     </form>
+                  </td>
+               </tr>
+            <?php endforeach; ?>
+         </tbody>
+      </table>
+   </section>
+
+   <script src="../../js/popup.js"></script>
+   <?php if (!empty($_err)): ?>
+      <script>
+         document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('popup-overlay').style.display = 'flex';
+         });
+      </script>
+   <?php endif; ?>
+
+</body>
+
+</html>
