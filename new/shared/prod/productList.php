@@ -94,7 +94,7 @@ $products = $fetch_products->fetchAll(PDO::FETCH_ASSOC);
                   <td><?= $product['stock']; ?></td>
                   <td><?= ucfirst($product['status']); ?></td>
                   <td><?= $product['created_at']; ?></td>
-                  <td><a href="update_product.php?id=<?= $product['product_id']; ?>" class="btn edit">Update</a></td>
+                  <td><a href="prod_update.php?id=<?= $product['product_id']; ?>" class="btn edit">Update</a></td>
                   <td>
                      <form action="" method="POST">
                         <input type="hidden" name="product_id" value="<?= $product['product_id']; ?>">
