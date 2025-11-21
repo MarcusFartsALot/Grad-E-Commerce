@@ -1,6 +1,23 @@
 <?php
 include '../../components/employees_sidebar.php';
 include '../../_base.php';
+require_once '../../lib/SimplePager.php';
+
+$page = req('page', 1);
+$name = req('name');
+$category = req('category');
+
+$query = "SELECT * FROM products WHERE name LIKE ? AND (category = ? OR ?)";
+$params = ["%$name%", $category, $category == null];
+
+
+// Pass PDO object to SimplePager
+$p = new SimplePager($query, $params, '4', $page);
+$product_allData = $p->result;
+
+
+
+
 // Ensure only admins can access
 if (!isset($_SESSION['user_id'])) {
    header("Location: login.php");
@@ -51,6 +68,7 @@ $products = $fetch_products->fetchAll(PDO::FETCH_ASSOC);
    <title>Manage Products</title>
    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css">
    <link rel="stylesheet" href="../../css/crud_product.css">
+   <link rel="stylesheet" href="../../css/pager.css">
 </head>
 
 <body>
@@ -58,9 +76,14 @@ $products = $fetch_products->fetchAll(PDO::FETCH_ASSOC);
       <a href="add_prod.php" style="text-decoration: none;color:white">
          <button class="popup-trigger" style="border-radius: 10px;">+ Add Product</button></a>
       <!-- PRODUCT TABLE -->
+      <p class="pager-info">
+         <?= $p->count ?> of <?= $p->item_count ?> product(s) |
+         Page <?= $p->page ?> of <?= $p->page_count ?>
+      </p>
       <table>
          <thead>
             <tr>
+               <th>No.</th>
                <th>ID</th>
                <th>Image</th>
                <th>Name</th>
@@ -75,8 +98,11 @@ $products = $fetch_products->fetchAll(PDO::FETCH_ASSOC);
             </tr>
          </thead>
          <tbody>
-            <?php foreach ($products as $product): ?>
+            <?php
+            $index = 1 + ($p->page - 1) * $p->limit;
+            foreach ($product_allData as $product): ?>
                <tr>
+                  <td><?= $index++ ?>.</td>
                   <td><?= $product['product_id']; ?></td>
                   <td>
                      <div class="image-container">
@@ -106,6 +132,7 @@ $products = $fetch_products->fetchAll(PDO::FETCH_ASSOC);
             <?php endforeach; ?>
          </tbody>
       </table>
+      <?= $p->html("name=$name&category=$category") ?>
    </section>
 
    <script src="../../js/popup.js"></script>
