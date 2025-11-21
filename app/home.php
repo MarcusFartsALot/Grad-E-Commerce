@@ -97,6 +97,7 @@ try {
             <div class="swiper-button-prev"></div>
             <div class="swiper-button-next"></div>
          </div>
+          <?php include 'contact_us.php'; ?>
       </section>
    <?php endif; ?>
 

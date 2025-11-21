@@ -472,3 +472,10 @@ nav a[href="add_product.php"] {
      90% { top:  100px; opacity: 1; }
     100% { top: -100px; opacity: 0; }
 }
+.err {
+    color: #b30000;
+    padding: 12px;
+    border-radius: 6px;
+    margin-bottom: 15px;
+    border: 1px solid #ff9b9b;
+}

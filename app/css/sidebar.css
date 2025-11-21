@@ -309,3 +309,9 @@
      90% { top:  100px; opacity: 1; }
     100% { top: -100px; opacity: 0; }
 }
+
+.err {
+    color: #b30000;
+    padding: 12px;
+    border-radius: 6px;
+    margin-bottom: 15px;}
