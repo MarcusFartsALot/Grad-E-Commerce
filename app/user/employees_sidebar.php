@@ -17,6 +17,9 @@ auth('admin');
 </head>
 
 <body>
+  <!-- Flash message -->
+  <div id="info"><?= temp('info') ?></div>
+  
   <div class="sidebar">
     <div class="logo-details">
       <i class='bx bxl-c-plus-plus icon'></i>
