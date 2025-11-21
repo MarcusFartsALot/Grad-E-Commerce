@@ -80,7 +80,8 @@ if (isset($_POST['update'])) {
             $log = $conn->prepare("INSERT INTO `admin_actions` (user_id, action_type, description) VALUES (?, 'update', ?)");
             $log->execute([$admin_id, 'Updated product ID: ' . $product_id]);
 
-            echo "<script>alert('Product updated successfully!'); window.location.href='productList.php';</script>";
+            temp('info', "Product '$product_id' updated successfully");
+         redirect('productList.php');
             exit();
         } catch (PDOException $e) {
             $errors['db'] = "Database error: " . $e->getMessage();

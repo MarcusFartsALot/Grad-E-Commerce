@@ -25,33 +25,47 @@ if (!isset($_SESSION['user_id'])) {
 
 // --- DELETE PRODUCT ---
 if (isset($_POST['delete'])) {
-   $id = filter_var($_POST['product_id'], FILTER_SANITIZE_NUMBER_INT);
-   $admin_id = $_SESSION['user_id'];
+    $id = filter_var($_POST['product_id'], FILTER_SANITIZE_NUMBER_INT);
+    $admin_id = $_SESSION['user_id'];
 
-   $check_product = $conn->prepare("SELECT * FROM `products` WHERE product_id = ?");
-   $check_product->execute([$id]);
+    try {
+        // Check if product exists
+        $check_product = $conn->prepare("SELECT * FROM `products` WHERE product_id = ?");
+        $check_product->execute([$id]);
 
-   if ($check_product->rowCount() > 0) {
-      // Delete image file if exists 
-      $product = $check_product->fetch(PDO::FETCH_ASSOC);
-      if (!empty($product['product_image']) && file_exists('../images/' . $product['product_image'])) {
-         unlink('../images/' . $product['product_image']);
-      }
+        if ($check_product->rowCount() > 0) {
+            // Delete image file if exists
+            $product = $check_product->fetch(PDO::FETCH_ASSOC);
+            if (!empty($product['product_image']) && file_exists('../images/' . $product['product_image'])) {
+                unlink('../images/' . $product['product_image']);
+            }
 
-      // Log before delete
-      $log_action = $conn->prepare("INSERT INTO `admin_actions` (user_id, action_type, description) VALUES (?, 'delete', ?)");
-      $log_action->execute([$admin_id, 'Deleted product ID: ' . $id]);
+            // Log delete action
+            $log_action = $conn->prepare("INSERT INTO `admin_actions` (user_id, action_type, description) VALUES (?, 'delete', ?)");
+            $log_action->execute([$admin_id, 'Deleted product ID: ' . $id]);
 
-      // Delete product
-      $delete_product = $conn->prepare("DELETE FROM `products` WHERE product_id = ?");
-      $delete_product->execute([$id]);
+            // Attempt to delete product
+            $delete_product = $conn->prepare("DELETE FROM `products` WHERE product_id = ?");
+            $delete_product->execute([$id]);
 
-      echo "<script>alert('Product deleted successfully!'); window.location.href='productList.php';</script>";
-      exit();
-   } else {
-      echo "<script>alert('Product not found!');</script>";
-   }
+            temp('info', "Product '$id' deleted successfully");
+        } else {
+            temp('info', "Product '$id' not found or already deleted");
+        }
+
+    } catch (PDOException $e) {
+        if ($e->getCode() == '23000') {
+            // Foreign key constraint violation
+            temp('info', "Cannot delete product '$id' because it is being used.");
+        } else {
+            throw $e; // re-throw other exceptions
+        }
+    }
+
+    redirect('productList.php');
+    exit();
 }
+
 
 // --- FETCH ALL PRODUCTS ---
 $fetch_products = $conn->prepare("SELECT * FROM `products` ORDER BY created_at DESC");
@@ -153,5 +167,5 @@ $products = $fetch_products->fetchAll(PDO::FETCH_ASSOC);
 </html>
 
 <style>
-   
+
 </style>
