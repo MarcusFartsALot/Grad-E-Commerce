@@ -84,7 +84,7 @@ $products = $fetch_products->fetchAll(PDO::FETCH_ASSOC);
          <thead>
             <tr>
                <th>No.</th>
-               <th>ID</th>
+               <th>Product ID</th>
                <th>Image</th>
                <th>Name</th>
                <th>Category</th>
