@@ -1,5 +1,5 @@
 <?php
-include_once '../_base.php';
+include_once 'C:\xampp\htdocs\PHPASS\app\_base.php';
 // Allow only admin
 auth('admin');
 
@@ -35,7 +35,7 @@ auth('admin');
     </li>
 
     <li>
-      <a href="<?= BASE_URL ?>user/admin_crud_product.php">
+      <a href="<?= BASE_URL ?>product/prod/productList.php">
         <i class='bx bx-box'></i>
         <span class="links_name">Products</span>
       </a>
