@@ -95,7 +95,7 @@ if (isset($_POST['add'])) {
             <div class="input-group">
                <label for="category">Category:</label>
                <select name="category" id="category" required>
-                  <?php foreach ($category as $cat_value): ?>
+                  <?php foreach ($gcategory as $cat_value): ?>
                      <option value="<?= $cat_value; ?>"><?= $cat_value; ?></option>
                   <?php endforeach; ?>
                </select>

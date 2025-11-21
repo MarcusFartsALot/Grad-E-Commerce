@@ -119,7 +119,7 @@ if (isset($_POST['update'])) {
                 <div class="input-group">
                     <label for="category">Category:</label>
                     <select name="category" id="category" required>
-                        <?php foreach ($category as $cat_value): ?>
+                        <?php foreach ($gcategory as $cat_value): ?>
                             <option value="<?= $cat_value; ?>" <?= $product_data['category'] == $cat_value ? 'selected' : '' ?>>
                                 <?= $cat_value; ?>
                             </option>

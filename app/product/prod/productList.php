@@ -74,6 +74,11 @@ $products = $fetch_products->fetchAll(PDO::FETCH_ASSOC);
    <section class="home-section">
       <a href="add_prod.php" style="text-decoration: none;color:white">
          <button class="popup-trigger" style="border-radius: 10px;">+ Add Product</button></a>
+      <form>
+         <?= html_search('name', 'Search by product name') ?>
+         <?= html_select('category', $gcategory, 'All') ?>
+         <button>Search</button>
+      </form>
       <!-- PRODUCT TABLE -->
       <p class="pager-info">
          <?= $p->count ?> of <?= $p->item_count ?> product(s) |
@@ -146,3 +151,7 @@ $products = $fetch_products->fetchAll(PDO::FETCH_ASSOC);
 </body>
 
 </html>
+
+<style>
+   
+</style>
