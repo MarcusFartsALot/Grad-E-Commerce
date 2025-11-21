@@ -11,6 +11,8 @@ $total_cart_items = count_cart_items($conn, $user_id);
 </head>
 
 <header>
+        <!-- Flash message -->
+    <div id="info"><?= temp('info') ?></div>
     <nav>
         <input type="checkbox" id="sidebar-active">
         <a href="shopping_cart.php" class="cart-btn2">
