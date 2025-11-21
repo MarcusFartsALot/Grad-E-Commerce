@@ -44,9 +44,6 @@ $total_cart_items = count_cart_items($conn, $user_id);
                 <a href="<?= BASE_URL ?>product/view_products.php">
                     <p class="p1">Products</p>
                 </a>
-                <a href="contact_us.php">
-                    <p class="p1">Contact Us</p>
-                </a>
             </div>
 
             <?php if (isset($_SESSION['user_id'])): ?>
