@@ -1,0 +1,106 @@
+<?php
+include_once '_base.php';
+
+$total_cart_items = count_cart_items($conn, $user_id);
+?>
+
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="<?= BASE_URL ?>css/layout.css">
+</head>
+
+<header>
+    <nav>
+        <input type="checkbox" id="sidebar-active">
+        <a href="shopping_cart.php" class="cart-btn2">
+            <i class="fa-solid fa-cart-shopping"></i>
+            <span>
+                <?= $total_cart_items; ?>
+            </span>
+        </a>
+        <label for="sidebar-active" class="open-sidebar">
+            <i id="menu-btn" class="fa-solid fa-bars"></i>
+        </label>
+
+
+        <label id="overlay" for="sidebar-active"></label>
+        <div class="links-container">
+            <label for="sidebar-active" class="close-sidebar">
+                <i class="fa-solid fa-xmark"></i>
+            </label>
+
+            <a class="home-link" href="<?= BASE_URL ?>home.php">
+                <p class="logo"><strong>MBV</strong></p>
+                <!-- <img src="http://localhost/PHPASS/app/images/gradlogo.png" width="10px" height="auto"/> -->
+            </a>
+
+            <div class="sub-container" style="display : flex;">
+                <a href="<?= BASE_URL ?>home.php">
+                    <p class="p1">Home</p>
+                </a>
+                <a href="<?= BASE_URL ?>product/view_products.php">
+                    <p class="p1">Products</p>
+                </a>
+            </div>
+
+            <?php if (isset($_SESSION['user_id'])): ?>
+                <div class="sub-container" style="display : flex;">
+                    <?php if (isset($_SESSION['profile_image'])): ?>
+                        <img src="<?= BASE_URL ?>images/<?php echo $_SESSION['profile_image']; ?>" alt="Profile Picture"
+                            width="50" class="cust-picture" onclick="toggleMenu()">
+                        <div class="sub-menu-wrap" id="subMenu">
+                            <div class="sub-menu">
+                                <div class="user-info">
+                                    <img src="<?= BASE_URL ?>images/<?php echo $_SESSION['profile_image']; ?>"
+                                        alt="Profile Picture" width="50" class="user-picture">
+                                    <h3><?php echo $_SESSION['name']; ?></h3>
+                                </div>
+                                <hr>
+                                <a href="<?= BASE_URL ?>order/shopping_cart.php" class="sub-menu-link">
+                                    <i class="fa-solid fa-cart-shopping"></i>
+                                    <p>Shopping Cart</p>
+                                    <span>></span>
+                                    <!-- <span>
+                                        <?= $total_cart_items; ?>
+                                    </span> -->
+                                </a>
+                                <a href="<?= BASE_URL ?>wishlist.php" class="sub-menu-link">
+                                    <i class="fa-solid fa-heart"></i>
+                                    <p>Wishlist</p>
+                                    <span>></span>
+                                </a>
+                                <a href="<?= BASE_URL ?>order/orders.php" class="sub-menu-link">
+                                    <i class="fa-solid fa-heart"></i>
+                                    <p>My Orders</p>
+                                    <span>></span>
+                                </a>
+                                <a href="<?= BASE_URL ?>user/edit_profile.php" class="sub-menu-link">
+                                    <i class="fa-solid fa-gear"></i>
+                                    <p>Edit Profile</p>
+                                    <span>></span>
+                                </a>
+                                <a href="<?= BASE_URL ?>logout.php" class="sub-menu-link">
+                                    <i class="fa-solid fa-right-to-bracket"></i>
+                                    <p>Logout</p>
+                                    <span>></span>
+                                </a>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                <?php else: ?>
+                    <a href="<?= BASE_URL ?>login_form.php" class="navbar-icon login-btn">
+                        <i class="fa-solid fa-user"></i>
+                    </a>
+                <?php endif; ?>
+            </div>
+        </div>
+    </nav>
+</header>
+<script>
+    let subMenu = document.getElementById("subMenu");
+    function toggleMenu() {
+        subMenu.classList.toggle("open-menu");
+    }
+</script>
+<script src="js/script.js"></script>
