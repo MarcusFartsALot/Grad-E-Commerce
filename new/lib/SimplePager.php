@@ -9,7 +9,7 @@ class SimplePager {
     public $count;      // Item count on the current page
 
     public function __construct($query, $params, $limit, $page) {
-        global $_db;
+        global $conn;
     
 
 
@@ -19,7 +19,7 @@ class SimplePager {
 
         // Set [item count]
         $q = preg_replace('/SELECT\s+(.*?)\s+FROM/i', 'SELECT COUNT(*) FROM', $query, 1);
-        $stm = $_db->prepare($q);
+        $stm = $conn->prepare($q);
         $stm->execute($params);
         $this->item_count = (int)$stm->fetchColumn();
 
@@ -30,7 +30,7 @@ class SimplePager {
         $offset = ($this->page - 1) * $this->limit;
 
         // Set [result]
-        $stm = $_db->prepare($query . " LIMIT $offset, $this->limit");
+        $stm = $conn->prepare($query . " LIMIT $offset, $this->limit");
         $stm->execute($params);
         $this->result = $stm->fetchAll();
 
