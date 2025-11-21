@@ -31,7 +31,7 @@ if (is_post() && isset($_POST['login'])) {
             $_SESSION['user_role'] = strtolower($user['role']);
             $_SESSION['profile_image'] = $user['profile_image'] ?? 'default.jpg';
 
-            temp('info', 'Login successfully');
+            temp('info', "Welcome, $_SESSION[name]");
 
             // Redirect based on role
             switch ($_SESSION['user_role']) {

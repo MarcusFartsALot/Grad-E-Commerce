@@ -3,10 +3,6 @@
 include 'employees_sidebar.php';
 require_once '../lib/SimplePager.php';
 
-if (!isset($_SESSION['alert_shown']) && isset($_SESSION['name'])) {
-    $_SESSION['alert_shown'] = true;
-    echo "<script>alert('Welcome, " . htmlspecialchars($_SESSION['name']) . "');</script>";
-}
 $page = req('page', 1);
 // Updated query to match new table and columns
 $query = "SELECT a.action_id, u.username AS admin_name, 

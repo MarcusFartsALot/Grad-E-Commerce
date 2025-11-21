@@ -1,6 +1,7 @@
 .wrapper-swiper {
    width: 100%;
    height: 100vh;
+   z-index: -1;
 }
 
 .wrapper-inner {
@@ -12,6 +13,7 @@
    width: 100%;
    height: 100vh;
    position: relative;
+
 }
 
 .slide .image {

@@ -459,7 +459,8 @@ nav a[href="add_product.php"] {
     translate: -50% 0;
 
     top: -100px;
-    opacity: 0;
+    opacity: 100;
+    z-index: 100;
 }
 
 #info:not(:empty) {
