@@ -15,12 +15,8 @@ $query = "SELECT a.action_id, u.username AS admin_name,
           LEFT JOIN users u ON a.user_id = u.user_id
           ORDER BY a.created_at DESC";
 
-$stmt = $conn->prepare($query);
-$stmt->execute();
 
-// Fetching the data
-$actionRecords = $stmt->fetchAll(PDO::FETCH_ASSOC);
-$pager = new SimplePager($query,null, 10, $page);
+$pager = new SimplePager($query,null, '10', $page);
 $paginatedRecords = $pager->result;
 ?>
 <!DOCTYPE html>

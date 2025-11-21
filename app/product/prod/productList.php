@@ -11,7 +11,7 @@ $params = ["%$name%", $category, $category == null];
 
 
 // Pass PDO object to SimplePager
-$p = new SimplePager($query, $params, '4', $page);
+$p = new SimplePager($query, $params, '5', $page);
 $product_allData = $p->result;
 
 
