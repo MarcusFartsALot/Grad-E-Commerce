@@ -39,11 +39,11 @@ if (isset($_POST['update'])) {
     $image_folder = '../../images/';
     $new_image_name = $product_data['product_image']; // Default use current image
 
-    $errors = [];
+    $_err = [];
 
     // Validate inputs
     if (empty($name) || empty($price) || empty($stock) || empty($categoryValue)) {
-        $errors['fields'] = "All fields except description are required.";
+        $_err['fields'] = "All fields except description are required.";
     }
 
     // Handle new image upload if uploaded
@@ -65,7 +65,7 @@ if (isset($_POST['update'])) {
     }
 
     // Update DB if no errors
-    if (empty($errors)) {
+    if (empty($_err)) {
         try {
             $update_query = $conn->prepare("UPDATE `products` SET 
                 name = ?, category = ?, description = ?, price = ?, stock = ?, status = ?, product_image = ? 
@@ -109,8 +109,8 @@ if (isset($_POST['update'])) {
                 <h2>Update Product</h2>
 
                 <!-- Error Display -->
-                <?php if (!empty($errors['fields'])) echo "<p class='error'>{$errors['fields']}</p>"; ?>
-                <?php if (!empty($errors['db'])) echo "<p class='error'>{$errors['db']}</p>"; ?>
+                <?php err('fields'); ?>
+                <?php err('db'); ?>
 
                 <div class="input-group">
                     <span class="icon"><i class="fa-solid fa-box"></i></span>
