@@ -1,5 +1,8 @@
 <?php
-include 'components/header.php';
+ob_start();
+include '../header.php';
+
+
 
 if (isset($_POST['place_order'])) {
     $name = filter_var($_POST['name'], FILTER_SANITIZE_STRING);
@@ -68,6 +71,7 @@ if (isset($_POST['place_order'])) {
         }
     }
 }
+ob_end_flush();
 ?>
 
 <!DOCTYPE html>
@@ -80,7 +84,7 @@ if (isset($_POST['place_order'])) {
     <title>Checkout</title>
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css">
-    <link rel="stylesheet" href="css/checkout.css">
+    <link rel="stylesheet" href="<?= BASE_URL ?>css/checkout.css">
 
 </head>
 
@@ -216,7 +220,7 @@ if (isset($_POST['place_order'])) {
                             $grand_total += $subtotal;
                             ?>
                             <div class="flex">
-                                <img src="images/<?= $item['product_image']; ?>" class="image" alt="">
+                                <img src="<?= BASE_URL ?>images/<?= $item['product_image']; ?>" class="image" alt="">
                                 <div>
                                     <h3 class="name"><?= $item['name']; ?></h3>
                                     <p class="price">$<?= number_format($item['price'], 2); ?> x <?= $item['quantity']; ?></p>
@@ -376,7 +380,7 @@ if (isset($_POST['place_order'])) {
         });
     </script>
 
-    <?php include 'includes/alert.php'; ?>
+    <?php include '../alert.php'; ?>
 
 </body>
 

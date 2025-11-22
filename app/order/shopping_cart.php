@@ -185,9 +185,10 @@ if (isset($_SESSION['user_id'])) {
                      <input type="hidden" name="cart_item_id" value="<?= htmlspecialchars($cart_item_id); ?>">
 
                      <div class="product-image">
-                        <img src="images/<?= htmlspecialchars($product_image); ?>"
-                           alt="<?= htmlspecialchars($product_name); ?>">
+                        <img src="<?= BASE_URL ?>images/<?= htmlspecialchars($product_image); ?>"
+                              alt="<?= htmlspecialchars($product_name); ?>">
                      </div>
+
 
                      <div class="product-details">
                         <h4><?= htmlspecialchars($product_name); ?></h4>
@@ -218,9 +219,9 @@ if (isset($_SESSION['user_id'])) {
                <p class="empty">Your cart is empty!</p>
             <?php endif; ?>
 
-            <a href="view_products.php" class="continue-shopping"><i class="fa-solid fa-arrow-left"></i> Continue
-               Shopping</a>
-         </div>
+            <a href="<?= BASE_URL ?>product/view_products.php">
+               <i class="fa-solid fa-arrow-left"></i> Continue Shopping
+            </a>
 
          <!-- Right side: Order Summary -->
          <?php if (count($cart_items) > 0): ?>

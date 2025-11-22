@@ -53,7 +53,7 @@
                            ?>
                            <div class="product-item">
                               <div class="image-container">
-                                 <img src="images/<?= htmlspecialchars($item['image']); ?>" class="image" alt="">
+                                 <img src="<?= BASE_URL ?>images/<?= htmlspecialchars($item['image']); ?>" class="image" alt="">
                               </div>
                               <h3 class="name"><?= htmlspecialchars($item['name']); ?></h3>
                               <p class="price">

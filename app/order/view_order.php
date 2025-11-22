@@ -1,5 +1,6 @@
 <?php
-include 'components/header.php';
+include '../header.php';
+
 
 // Validate order ID
 if (isset($_GET['id'])) {
@@ -28,7 +29,7 @@ if (isset($_POST['cancel'])) {
    <title>View Orders</title>
 
    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css">
-   <link rel="stylesheet" href="css/viewOrders.css">
+   <link rel="stylesheet" href="<?= BASE_URL ?>css/viewOrders.css">
 </head>
 
 <body>
@@ -77,7 +78,7 @@ if (isset($_POST['cancel'])) {
             <div class="order-products">
                <?php foreach ($items as $item): ?>
                   <div class="product-row">
-                     <img src="images/<?= htmlspecialchars($item['product_image']); ?>" alt="">
+                     <img src="<?= BASE_URL ?>images/<?= htmlspecialchars($item['product_image']); ?>" alt="">
                      <div class="product-info">
                         <h3><?= htmlspecialchars($item['product_name']); ?></h3>
                         <p>RM<?= number_format($item['price'], 2); ?> (x<?= $item['quantity']; ?>)</p>
@@ -104,7 +105,7 @@ if (isset($_POST['cancel'])) {
    </section>
 
    <script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/2.1.2/sweetalert.min.js"></script>
-   <?php include 'includes/alert.php'; ?>
+   <?php include '../alert.php'; ?>
 
 </body>
 
