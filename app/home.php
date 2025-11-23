@@ -10,7 +10,7 @@ $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
 if (isset($_POST['add_to_cart'])) {
    // If not logged in
    if (!isset($_SESSION['user_id'])) {
-      header("Location: login.php?message=login_required");
+      header("Location: login_form.php?message=login_required");
       exit();
    }
 

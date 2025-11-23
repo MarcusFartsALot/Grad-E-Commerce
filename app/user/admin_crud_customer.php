@@ -2,101 +2,61 @@
 include 'employees_sidebar.php';
 
 // --- DELETE USER ---
-if (isset($_POST['delete'])) {
-   $id = filter_var($_POST['user_id'], FILTER_SANITIZE_NUMBER_INT);
-   $admin_id = $_SESSION['user_id'];
-   $user_role = $_SESSION['user_role'] ?? '';
+if (is_post() && isset($_POST['delete'])) {
+    $id = filter_var(req('user_id'), FILTER_SANITIZE_NUMBER_INT);
+    $admin_id = $_SESSION['user_id'];
+    $user_role = $_SESSION['user_role'] ?? '';
 
-   // Prevent deleting self
-   if ($id == $admin_id) {
-      echo "<script>alert('You cannot delete your own account!');</script>";
-   } else {
-      $check_user = $conn->prepare("SELECT * FROM users WHERE user_id = ?");
-      $check_user->execute([$id]);
+    if ($id == $admin_id) {
+        temp('error', 'You cannot delete your own account!');
+    } else {
+        $check_user = $conn->prepare("SELECT * FROM users WHERE user_id = ?");
+        $check_user->execute([$id]);
 
-      if ($check_user->rowCount() > 0) {
-         $user = $check_user->fetch(PDO::FETCH_ASSOC);
+        if ($check_user->rowCount() > 0) {
+            $user = $check_user->fetch(PDO::FETCH_ASSOC);
 
-         // Restrict managers from deleting admins or managers
-         if ($user_role === 'manager' && in_array($user['role'], ['admin', 'manager'])) {
-            echo "<script>alert('You cannot delete admins or managers!');</script>";
-         } else {
-            // Delete profile image if exists
-            if (!empty($user['profile_image']) && file_exists('../images/' . $user['profile_image'])) {
-               unlink('../images/' . $user['profile_image']);
+            if ($user_role !== 'admin' && $user['role'] === 'admin') {
+                temp('error', 'Only admins can delete other admins!');
+            } else {
+                // Delete profile image if exists
+                $image_path = __DIR__ . '/../images/' . $user['profile_image'];
+                if (!empty($user['profile_image']) && file_exists($image_path)) {
+                    unlink($image_path);
+                }
+
+                // Log action
+                $log_action = $conn->prepare("INSERT INTO admin_actions (user_id, action_type, description) VALUES (?, 'delete', ?)");
+                $log_action->execute([$admin_id, 'Deleted user ID: ' . $id]);
+
+                // Delete related carts first
+                $delete_carts = $conn->prepare("DELETE FROM carts WHERE user_id = ?");
+                $delete_carts->execute([$id]);
+
+                // Delete user
+                $delete_user = $conn->prepare("DELETE FROM users WHERE user_id = ?");
+                $delete_user->execute([$id]);
+
+                temp('info', 'User deleted successfully!');
+                redirect('admin_crud_customer.php');
             }
-
-            // Log action
-            $log_action = $conn->prepare("INSERT INTO admin_actions (user_id, action_type, description) VALUES (?, 'delete', ?)");
-            $log_action->execute([$admin_id, 'Deleted user ID: ' . $id]);
-
-            // Delete user
-            $delete_user = $conn->prepare("DELETE FROM users WHERE user_id = ?");
-            $delete_user->execute([$id]);
-
-            echo "<script>alert('User deleted successfully!'); window.location.href='crud_users.php';</script>";
-            exit();
-         }
-      } else {
-         echo "<script>alert('User not found!');</script>";
-      }
-   }
-}
-
-// --- ADD USER ---
-if (isset($_POST['add'])) {
-   $admin_id = $_SESSION['user_id'];
-   $user_role = $_SESSION['user_role'] ?? '';
-
-   $username = filter_var($_POST['username'], FILTER_SANITIZE_STRING);
-   $gmail = filter_var($_POST['gmail'], FILTER_SANITIZE_EMAIL);
-   $phone = filter_var($_POST['phone'], FILTER_SANITIZE_STRING);
-   $password = password_hash($_POST['password'], PASSWORD_DEFAULT);
-   $role = $_POST['role'];
-
-   // Manager restriction
-   if ($user_role === 'manager' && in_array($role, ['admin', 'manager'])) {
-      echo "<script>alert('Managers can only add staff or customers!');</script>";
-   } else {
-      // Handle image upload
-      $image_name = $_FILES['profile_image']['name'];
-      $image_tmp_name = $_FILES['profile_image']['tmp_name'];
-      $image_folder = '../images/';
-      $image_new_name = '';
-
-      if (!empty($image_name)) {
-         $ext = pathinfo($image_name, PATHINFO_EXTENSION);
-         $image_new_name = uniqid('user_', true) . '.' . $ext;
-         $target_file = $image_folder . $image_new_name;
-         if (!file_exists($image_folder))
-            mkdir($image_folder, 0777, true);
-         move_uploaded_file($image_tmp_name, $target_file);
-      }
-
-      $add_user = $conn->prepare("INSERT INTO users (username, gmail, phone, password, role, profile_image) VALUES (?, ?, ?, ?, ?, ?)");
-      $add_user->execute([$username, $gmail, $phone, $password, $role, $image_new_name]);
-
-      $user_id = $conn->lastInsertId();
-
-      $log_action = $conn->prepare("INSERT INTO admin_actions (user_id, action_type, description) VALUES (?, 'add', ?)");
-      $log_action->execute([$admin_id, 'Added new user ID: ' . $user_id]);
-
-      echo "<script>alert('User added successfully!'); window.location.href='crud_users.php';</script>";
-      exit();
-   }
+        } else {
+            temp('error', 'User not found!');
+        }
+    }
 }
 
 // --- FETCH USERS ---
 $user_role = $_SESSION['user_role'] ?? '';
-
 if ($user_role === 'admin') {
    $fetch_users = $conn->prepare("SELECT * FROM users ORDER BY created_at DESC");
+   $fetch_users->execute();
+   $users = $fetch_users->fetchAll(PDO::FETCH_ASSOC);
 } else {
-   // Manager sees only staff + customers
-   $fetch_users = $conn->prepare("SELECT * FROM users WHERE role IN ('staff','customer') ORDER BY created_at DESC");
+   // Customers should not access this page
+   redirect('home.php');
 }
-$fetch_users->execute();
-$users = $fetch_users->fetchAll(PDO::FETCH_ASSOC);
+
 ?>
 
 <!DOCTYPE html>
@@ -113,58 +73,7 @@ $users = $fetch_users->fetchAll(PDO::FETCH_ASSOC);
    <section class="home-section">
       <div class="product-header">
          <h3>User Management</h3>
-         <button class="popup-trigger"><i class="fa-solid fa-plus"></i> Add User</button>
-
-         <!-- ADD USER POPUP -->
-         <div id="popup-overlay" class="popup-overlay">
-            <div class="product-form">
-               <div class="product-container">
-                  <form action="" method="POST" enctype="multipart/form-data" class="product_form">
-                     <div class="close-container"><span class="close-btn">&times;</span></div>
-                     <h2>Add User</h2>
-
-                     <div class="input-group">
-                        <span class="icon"><i class="fa-solid fa-user"></i></span>
-                        <input type="text" name="username" placeholder="Enter username" required maxlength="100">
-                     </div>
-
-                     <div class="input-group">
-                        <span class="icon"><i class="fa-solid fa-envelope"></i></span>
-                        <input type="email" name="gmail" placeholder="Enter email" required>
-                     </div>
-
-                     <div class="input-group">
-                        <span class="icon"><i class="fa-solid fa-phone"></i></span>
-                        <input type="text" name="phone" placeholder="Enter phone number">
-                     </div>
-
-                     <div class="input-group">
-                        <span class="icon"><i class="fa-solid fa-lock"></i></span>
-                        <input type="password" name="password" placeholder="Enter password" required>
-                     </div>
-
-                     <div class="input-group">
-                        <label>Role:</label>
-                        <select name="role" required>
-                           <?php if ($current_role === 'admin'): ?>
-                              <option value="admin">Admin</option>
-                              <option value="manager">Manager</option>
-                           <?php endif; ?>
-                           <option value="staff">Staff</option>
-                           <option value="customer">Customer</option>
-                        </select>
-                     </div>
-
-                     <div class="input-group">
-                        <span class="icon"><i class="fa-solid fa-image"></i></span>
-                        <input type="file" name="profile_image" accept="image/*">
-                     </div>
-
-                     <input type="submit" class="add-btn" name="add" value="Add User">
-                  </form>
-               </div>
-            </div>
-         </div>
+         <a href="admin_add_customer.php" style="text-decoration: none;color:white" class="popup-trigger">+ Add User</a>
       </div>
 
       <!-- USERS TABLE -->
@@ -189,9 +98,10 @@ $users = $fetch_users->fetchAll(PDO::FETCH_ASSOC);
                   <td>
                      <div class="image-container">
                         <?php if (!empty($user['profile_image'])): ?>
-                           <img src="../images/<?= htmlspecialchars($user['profile_image']); ?>" alt="Profile Image">
+                           <img src="<?= BASE_URL ?>images/<?= htmlspecialchars($user['profile_image']); ?>"
+                              alt="Profile Image">
                         <?php else: ?>
-                           <img src="../images/default.png" alt="No Image">
+                           <img src="<?= BASE_URL ?>images/default.png" alt="No Image">
                         <?php endif; ?>
                      </div>
                   </td>
@@ -200,7 +110,7 @@ $users = $fetch_users->fetchAll(PDO::FETCH_ASSOC);
                   <td><?= htmlspecialchars($user['phone']); ?></td>
                   <td><?= ucfirst($user['role']); ?></td>
                   <td><?= $user['created_at']; ?></td>
-                  <td><a href="update_user.php?id=<?= $user['user_id']; ?>" class="btn edit">Update</a></td>
+                  <td><a href="admin_update_customer.php?id=<?= $user['user_id']; ?>" class="btn edit">Update</a></td>
                   <td>
                      <form action="" method="POST">
                         <input type="hidden" name="user_id" value="<?= $user['user_id']; ?>">
@@ -213,8 +123,6 @@ $users = $fetch_users->fetchAll(PDO::FETCH_ASSOC);
          </tbody>
       </table>
    </section>
-
-   <script src="../js/popup.js"></script>
 </body>
 
 </html>
