@@ -3,7 +3,7 @@ include '../../user/employees_sidebar.php';
 
 // Ensure only admins can access
 if (!isset($_SESSION['user_id'])) {
-    header("Location: login.php");
+    header("Location: login_form.php");
     exit();
 }
 
@@ -73,7 +73,14 @@ if (isset($_POST['update'])) {
             );
 
             $update_query->execute([
-                $name, $categoryValue, $description, $price, $stock, $status, $new_image_name, $product_id
+                $name,
+                $categoryValue,
+                $description,
+                $price,
+                $stock,
+                $status,
+                $new_image_name,
+                $product_id
             ]);
 
             // Log admin action
@@ -81,7 +88,7 @@ if (isset($_POST['update'])) {
             $log->execute([$admin_id, 'Updated product ID: ' . $product_id]);
 
             temp('info', "Product '$product_id' updated successfully");
-         redirect('productList.php');
+            redirect('productList.php');
             exit();
         } catch (PDOException $e) {
             $errors['db'] = "Database error: " . $e->getMessage();
@@ -96,84 +103,110 @@ if (isset($_POST['update'])) {
 <head>
     <meta charset="UTF-8">
     <title>Update Product</title>
-
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css">
-    <link rel="stylesheet" href="../../css/crud_product.css">
+    <link rel="stylesheet" href="<?= BASE_URL ?>css/edit_profile.css">
 </head>
 
 <body>
     <section class="home-section">
-
         <div class="product-container">
-            <form action="" method="POST" enctype="multipart/form-data" class="product_form">
-                <h2>Update Product</h2>
+            <form id="editProfileForm" action="" method="POST" enctype="multipart/form-data" class="admin_form">
+                <div class="profile-header">
+                    <h3>Update Product</h3>
+                    <div>
+                        <a href="productList.php" style="text-decoration:none;">
+                            <button type="button" class="save-trigger" style="background-color:#333;color:#fff;">
+                                Back
+                            </button>
+                        </a>
+                        <button type="submit" name="update" class="save-trigger">Update</button>
+                    </div>
+                </div>
 
                 <!-- Error Display -->
                 <?php err('fields'); ?>
                 <?php err('db'); ?>
 
-                <div class="input-group">
-                    <span class="icon"><i class="fa-solid fa-box"></i></span>
-                    <input type="text" name="name" value="<?= htmlspecialchars($product_data['name']) ?>" placeholder="Enter product name">
+                <div class="form-group">
+                    <label>PRODUCT NAME</label>
+                    <div class="input-group">
+                        <?php html_text('name', "placeholder='Enter product name' required maxlength='100'", $product_data['name']); ?>
+                    </div>
                 </div>
 
-                <div class="input-group">
-                    <label for="category">Category:</label>
-                    <select name="category" id="category" required>
-                        <?php foreach ($gcategory as $cat_value): ?>
-                            <option value="<?= $cat_value; ?>" <?= $product_data['category'] == $cat_value ? 'selected' : '' ?>>
-                                <?= $cat_value; ?>
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
+                <div class="form-group">
+                    <label>CATEGORY</label>
+                    <div class="input-group">
+                        <?php
+                        $gcategory = [
+                            "Flowers" => "Flowers",
+                            "GraduationGown" => "GraduationGown",
+                            "GraduationScroll" => "GraduationScroll",
+                            "Dolls" => "Dolls",
+                            "Hats" => "Hats"
+                        ];
+                        html_select('category', $gcategory, $product_data['category'], "required");
+                        ?>
+                    </div>
                 </div>
 
-                <div class="input-group">
-                    <span class="icon"><i class="fa-solid fa-file-lines"></i></span>
-                    <input type="text" name="description" value="<?= htmlspecialchars($product_data['description']) ?>" placeholder="Enter product description" maxlength="255">
+                <div class="form-group">
+                    <label>DESCRIPTION</label>
+                    <div class="input-group">
+                        <?php html_text('description', "placeholder='Enter product description' required maxlength='255'", $product_data['description']); ?>
+                    </div>
                 </div>
 
-                <div class="input-group">
-                    <span class="icon"><i class="fa-solid fa-dollar-sign"></i></span>
-                    <input type="number" name="price" step="0.01" value="<?= htmlspecialchars($product_data['price']) ?>" placeholder="Enter price">
+                <div class="form-group">
+                    <label>PRICE</label>
+                    <div class="input-group">
+                        <?php html_text('price', "type='number' step='0.01' placeholder='Enter price' required", $product_data['price']); ?>
+                    </div>
                 </div>
 
-                <div class="input-group">
-                    <span class="icon"><i class="fa-solid fa-cubes"></i></span>
-                    <input type="number" name="stock" min="0" value="<?= htmlspecialchars($product_data['stock']) ?>" placeholder="Enter stock quantity">
+                <div class="form-group">
+                    <label>STOCK QUANTITY</label>
+                    <div class="input-group">
+                        <?php html_text('stock', "type='number' min='0' placeholder='Enter stock quantity' required", $product_data['stock']); ?>
+                    </div>
                 </div>
 
-                <div class="input-group">
-                    <label>Current Image:</label><br>
-                    <?php if ($product_data['product_image']): ?>
-                        <img src="../../images/<?= $product_data['product_image']; ?>" width="80">
-                    <?php else: ?>
-                        <p>No image</p>
-                    <?php endif; ?>
+                <div class="form-group">
+                    <label>CURRENT PROFILE IMAGE</label>
+                    <div class="image-container">
+                        <?php if ($product_data['product_image']): ?>
+                            <img src="<?= BASE_URL ?>images/<?= htmlspecialchars($product_data['product_image']); ?>"
+                                width="80">
+                        <?php else: ?>
+                            <p>No image</p>
+                        <?php endif; ?>
+                    </div>
                 </div>
 
-                <div class="input-group">
-                    <span class="icon"><i class="fa-solid fa-image"></i></span>
-                    <input type="file" name="product_image" accept="image/*">
+                <div class="form-group">
+                    <label>PROFILE IMAGE</label>
+                    <div class="input-group">
+                        <?php html_file('product_image', 'image/*'); ?>
+                    </div>
                 </div>
 
-                <div class="input-group">
-                    <label>Status:</label>
-                    <select name="status">
-                        <option value="active" <?= $product_data['status'] === 'active' ? 'selected' : '' ?>>Active</option>
-                        <option value="inactive" <?= $product_data['status'] === 'inactive' ? 'selected' : '' ?>>Inactive</option>
-                    </select>
+                <div class="form-group">
+                    <label>STATUS</label>
+                    <div class="input-group">
+                        <?php
+                        $statuses = [
+                            'active' => 'Active',
+                            'inactive' => 'Inactive'
+                        ];
+                        // Pre-fill with current status
+                        $GLOBALS['status'] = $product_data['status'];
+                        html_select('status', $statuses, null, "required");
+                        ?>
+                    </div>
                 </div>
-
-                <input type="submit" class="add-btn" name="update" value="Update Product">
             </form>
-
-            <br>
-
-            <a href="productList.php" style="text-decoration: none;color:white">
-                <button class="popup-trigger" style="border-radius: 10px;background-color:black;width:10%">Back</button>
-            </a>
         </div>
     </section>
 </body>
+
 </html>
