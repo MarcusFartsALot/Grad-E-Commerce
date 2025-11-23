@@ -95,15 +95,15 @@ $_title = 'Login';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>System Login</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="<?= BASE_URL ?>css/login.css">
-    <link rel="stylesheet" href="<?= BASE_URL ?>css/layout.css">
     <script src="js/login.js" defer></script>
 </head>
 
 <body>
     <div class="blur-bg-overlay"></div>
-    <div class="form-popup">
-        <span class="close-btn material-symbols-rounded"><a><i class="fa-solid fa-xmark"></i></a></span>
+    <div class="login-form">
+        <a class="close-btn" href="<?= BASE_URL ?>home.php"><i class="fa-solid fa-xmark"></i></a>
 
         <!-- LOGIN FORM -->
         <div class="form-box login">
