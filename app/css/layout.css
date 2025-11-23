@@ -427,7 +427,7 @@ nav .home-link {
     }
 }
 
-.login-btn {
+.login-btn, .portal-btn {
     padding: 10px;
     background-color: #333;
     font-weight: bold;
@@ -437,6 +437,10 @@ nav .home-link {
     cursor: pointer;
     transition: transform 0.5s, box-shadow 0.5s, background-color 0.5s;
     box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+}
+
+.portal-btn {
+    margin-right : 15px;
 }
 
 nav a[href="add_product.php"] {

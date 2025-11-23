@@ -71,7 +71,7 @@ try {
 
    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
-   <link rel="stylesheet" href="http://localhost/PHPASS/app/css/home.css">
+   <link rel="stylesheet" href="<?= BASE_URL ?>css/home.css">
 </head>
 
 <body>

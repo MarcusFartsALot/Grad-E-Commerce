@@ -19,7 +19,7 @@ auth('admin');
 <body>
   <!-- Flash message -->
   <div id="info"><?= temp('info') ?></div>
-  
+
   <div class="sidebar">
     <div class="logo-details">
       <i class='bx bxl-c-plus-plus icon'></i>
@@ -67,6 +67,14 @@ auth('admin');
         <span class="links_name">Profile</span>
       </a>
       <span class="tooltip">Edit Profile</span>
+    </li>
+
+    <li>
+      <a href="<?= BASE_URL ?>home.php">
+        <i class='bx bx-door-open'></i>
+        <span class="links_name">Customer Portal</span>
+      </a>
+      <span class="tooltip">Customer Portal</span>
     </li>
 
     <li class="profile">

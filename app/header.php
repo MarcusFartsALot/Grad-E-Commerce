@@ -47,8 +47,12 @@ $total_cart_items = count_cart_items($conn, $user_id);
             </div>
 
             <?php if (isset($_SESSION['user_id'])): ?>
-
                 <div class="sub-container" style="display : flex; align-items: center; justify-content: center;">
+                    <?php if ($_SESSION['user_role'] == 'admin'): ?>
+                        <a href="<?= BASE_URL ?>user/employees_home.php" class="navbar-icon portal-btn">
+                            <i class="fa-solid fa-door-open" style="margin-right : 10px;"></i>Admin Portal
+                        </a>
+                    <?php endif; ?>
                     <a href="<?= BASE_URL ?>order/shopping_cart.php" class="cart-btn">
                         <i class="fa-solid fa-cart-shopping"></i>
                         <span>
@@ -76,11 +80,13 @@ $total_cart_items = count_cart_items($conn, $user_id);
                                     <p>My Orders</p>
                                     <span>></span>
                                 </a>
-                                <a href="<?= BASE_URL ?>user/edit_profile.php" class="sub-menu-link">
-                                    <i class="fa-solid fa-gear"></i>
-                                    <p>Edit Profile</p>
-                                    <span>></span>
-                                </a>
+                                <?php if ($_SESSION['user_role'] !== 'admin'): ?>
+                                    <a href="<?= BASE_URL ?>user/edit_profile.php" class="sub-menu-link">
+                                        <i class="fa-solid fa-gear"></i>
+                                        <p>Edit Profile</p>
+                                        <span>></span>
+                                    </a>
+                                <?php endif; ?>
                                 <a href="<?= BASE_URL ?>logout.php" class="sub-menu-link">
                                     <i class="fa-solid fa-right-to-bracket"></i>
                                     <p>Logout</p>
