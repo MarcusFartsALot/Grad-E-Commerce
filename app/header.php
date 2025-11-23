@@ -11,7 +11,7 @@ $total_cart_items = count_cart_items($conn, $user_id);
 </head>
 
 <header>
-        <!-- Flash message -->
+    <!-- Flash message -->
     <div id="info"><?= temp('info') ?></div>
     <nav>
         <input type="checkbox" id="sidebar-active">
@@ -47,7 +47,14 @@ $total_cart_items = count_cart_items($conn, $user_id);
             </div>
 
             <?php if (isset($_SESSION['user_id'])): ?>
-                <div class="sub-container" style="display : flex;">
+
+                <div class="sub-container" style="display : flex; align-items: center; justify-content: center;">
+                    <a href="<?= BASE_URL ?>order/shopping_cart.php" class="cart-btn">
+                        <i class="fa-solid fa-cart-shopping"></i>
+                        <span>
+                            <?= $total_cart_items; ?>
+                        </span>
+                    </a>
                     <?php if (isset($_SESSION['profile_image'])): ?>
                         <img src="<?= BASE_URL ?>images/<?php echo $_SESSION['profile_image']; ?>" alt="Profile Picture"
                             width="50" class="cust-picture" onclick="toggleMenu()">
@@ -59,21 +66,13 @@ $total_cart_items = count_cart_items($conn, $user_id);
                                     <h3><?php echo $_SESSION['name']; ?></h3>
                                 </div>
                                 <hr>
-                                <a href="<?= BASE_URL ?>order/shopping_cart.php" class="sub-menu-link">
-                                    <i class="fa-solid fa-cart-shopping"></i>
-                                    <p>Shopping Cart</p>
-                                    <span>></span>
-                                    <!-- <span>
-                                        <?= $total_cart_items; ?>
-                                    </span> -->
-                                </a>
                                 <a href="<?= BASE_URL ?>wishlist.php" class="sub-menu-link">
                                     <i class="fa-solid fa-heart"></i>
                                     <p>Wishlist</p>
                                     <span>></span>
                                 </a>
                                 <a href="<?= BASE_URL ?>order/orders.php" class="sub-menu-link">
-                                    <i class="fa-solid fa-heart"></i>
+                                    <i class="fa-solid fa-receipt"></i>
                                     <p>My Orders</p>
                                     <span>></span>
                                 </a>
@@ -92,7 +91,7 @@ $total_cart_items = count_cart_items($conn, $user_id);
                     </div>
                 <?php else: ?>
                     <a href="<?= BASE_URL ?>login_form.php" class="navbar-icon login-btn">
-                        <i class="fa-solid fa-user"></i>
+                        <i class="fa-solid fa-user" style="margin-right : 10px;"></i>Login
                     </a>
                 <?php endif; ?>
             </div>

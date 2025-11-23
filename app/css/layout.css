@@ -21,7 +21,7 @@ body {
 }
 
 nav {
-    padding: 15px;
+    padding: 10px 15px;
     background-color: #1f1f21;
     display: flex;
     justify-content: flex-end;
@@ -427,6 +427,17 @@ nav .home-link {
     }
 }
 
+.login-btn {
+    padding: 10px;
+    background-color: #333;
+    font-weight: bold;
+    color: white;
+    border: none;
+    font-size: 12px;
+    cursor: pointer;
+    transition: transform 0.5s, box-shadow 0.5s, background-color 0.5s;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+}
 
 nav a[href="add_product.php"] {
     display: flex;
@@ -435,7 +446,7 @@ nav a[href="add_product.php"] {
 }
 
 .cust-picture {
-    position: absolute;
+    position: relative;
     width: 35px;
     height: 35px;
     border-radius: 50%;
@@ -443,7 +454,6 @@ nav a[href="add_product.php"] {
     object-position: center;
     background-color: #1f1f21;
     border: 2px solid whitesmoke;
-    transform: translate(-100%, -50%);
 }
 
 /* Flash Message ----------------------------------------------------------- */
@@ -468,11 +478,27 @@ nav a[href="add_product.php"] {
 }
 
 @keyframes fade {
-      0% { top: -100px; opacity: 0; }
-     10% { top:  100px; opacity: 1; }
-     90% { top:  100px; opacity: 1; }
-    100% { top: -100px; opacity: 0; }
+    0% {
+        top: -100px;
+        opacity: 0;
+    }
+
+    10% {
+        top: 100px;
+        opacity: 1;
+    }
+
+    90% {
+        top: 100px;
+        opacity: 1;
+    }
+
+    100% {
+        top: -100px;
+        opacity: 0;
+    }
 }
+
 .err {
     color: #b30000;
     padding: 12px;
