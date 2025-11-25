@@ -1,10 +1,12 @@
 <?php
-ob_start();
-include '../header.php';
+include_once '../_base.php';
 
+if (!isset($_SESSION['user_id']) || $_SESSION['user_role'] !== 'customer') {
+    redirect(BASE_URL . 'login_form.php');
+    exit();
+}
 
-
-if (isset($_POST['place_order'])) {
+if (is_post() && isset($_POST['place_order'])) {
     $name = filter_var($_POST['name'], FILTER_SANITIZE_STRING);
     $number = filter_var($_POST['number'], FILTER_SANITIZE_STRING);
     $email = filter_var($_POST['email'], FILTER_SANITIZE_EMAIL);
@@ -13,7 +15,7 @@ if (isset($_POST['place_order'])) {
     $method = filter_var($_POST['method'], FILTER_SANITIZE_STRING);
 
     if (!isset($_SESSION['user_id'])) {
-        $warning_msg[] = "You must be logged in to place an order!";
+        temp('error', 'You must be logged in to place an order!');
         return;
     } else {
 
@@ -61,17 +63,16 @@ if (isset($_POST['place_order'])) {
                 $delete_cart_items = $conn->prepare("DELETE FROM cart_items WHERE cart_id = ?");
                 $delete_cart_items->execute([$cart_id]);
 
-                header("Location: orders.php?order_success=1");
+                redirect(BASE_URL . "order/orders.php");
                 exit;
             } else {
-                $warning_msg[] = "Your cart is empty!";
+                temp('error', 'Your cart is empty!');
             }
         } else {
-            $warning_msg[] = "No active cart found!";
+            temp('error', 'No active cart found!');
         }
     }
 }
-ob_end_flush();
 ?>
 
 <!DOCTYPE html>
@@ -89,6 +90,7 @@ ob_end_flush();
 </head>
 
 <body>
+    <?php include '../header.php'; ?>
     <section class="checkout">
         <h1 class="heading">checkout summary</h1>
 
@@ -120,8 +122,7 @@ ob_end_flush();
                     <div class="flex">
                         <div class="box">
                             <p>Your Name</p>
-                            <input type="text" name="name" required maxlength="50" placeholder="Enter your name"
-                                class="input">
+                            <?php html_text('name', "class='input' required maxlength='50' placeholder='Enter your name'", $name ?? ''); ?>
                             <p>Your Phone</p>
                             <input type="tel" name="number" required maxlength="15" placeholder="Enter your phone"
                                 class="input">
@@ -379,9 +380,6 @@ ob_end_flush();
 
         });
     </script>
-
-    <?php include '../alert.php'; ?>
-
 </body>
 
 </html>
