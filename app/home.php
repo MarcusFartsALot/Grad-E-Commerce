@@ -72,6 +72,7 @@ try {
    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
    <link rel="stylesheet" href="<?= BASE_URL ?>css/home.css">
+   <link rel="stylesheet" href="<?= BASE_URL ?>css/contact_us.css">
 </head>
 
 <body>
@@ -97,9 +98,10 @@ try {
             <div class="swiper-button-prev"></div>
             <div class="swiper-button-next"></div>
          </div>
-          <?php include 'contact_us.php'; ?>
       </section>
    <?php endif; ?>
+
+   <?php include 'contact_us.php'; ?>
 
    <?php include 'footer.php'; ?>
 
