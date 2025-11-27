@@ -3,6 +3,10 @@ include '../header.php';
 // Example: product id
 $product_id = req('product_id');
 
+$product = $conn->prepare("SELECT * FROM products WHERE product_id = ?");
+$product->execute([$product_id]);
+$product = $product->fetch();
+
 // Load all images for this product
 $stmt = $conn->prepare("SELECT file_name FROM product_images WHERE product_id = ?");
 $stmt->execute([$product_id]);
@@ -19,109 +23,45 @@ if (empty($images)) {
 <html>
 
 <head>
-    <style>
-        .gallery-wrapper {
-            width: 420px;
-            margin: 20px auto;
-            text-align: center;
-            position: relative;
-        }
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Products Description</title>
+    <link rel="stylesheet" href="<?= BASE_URL ?>css/prodDESC.css">
 
-        .main-img-box {
-            width: 400px;
-            height: 400px;
-            border-radius: 10px;
-            overflow: hidden;
-            border: 1px solid #ddd;
-            margin-bottom: 10px;
-            position: relative;
-        }
-
-        .main-img-box img {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            background: #fff;
-        }
-
-        /* arrows */
-        /* arrows */
-        .arrow {
-            position: absolute;
-            top: 50%;
-            transform: translateY(-50%);
-            font-size: 32px;
-            color: #333;
-            background: rgb(255 255 255 / 42%);
-            padding: 6px 10px;
-            cursor: pointer;
-            z-index: 10;
-            user-select: none;
-
-            /* Smooth transition for transform, background, and shadow */
-            transition: transform 0.3s ease;
-        }
-
-        .left-arrow {
-            left: 0px;
-        }
-
-        .right-arrow {
-            right: 0px;
-        }
-
-        .arrow:hover {
-            transform: translateY(-50%) scale(1.15);
-        }
-
-
-
-        /* move inside the box */
-
-
-        /* thumbnails */
-        .thumbnail-list {
-            display: flex;
-            justify-content: center;
-            gap: 10px;
-        }
-
-        .thumbnail-list img {
-            width: 70px;
-            height: 70px;
-            object-fit: cover;
-            border: 2px solid transparent;
-            border-radius: 6px;
-            cursor: pointer;
-        }
-
-        .thumbnail-list img.active {
-            border-color: orange;
-        }
-    </style>
 </head>
 
 <body>
 
     <div class="gallery-wrapper">
+        <div class="IMG">
+            <!-- MAIN IMAGE -->
+            <div class="main-img-box">
+                <span class="arrow left-arrow" onclick="prevImg()">❮</span>
+                <img id="mainImage" src="prod/images/<?= $images[0]['file_name'] ?>">
+                <span class="arrow right-arrow" onclick="nextImg()">❯</span>
+            </div>
 
-        <!-- MAIN IMAGE -->
-        <div class="main-img-box">
-            <span class="arrow left-arrow" onclick="prevImg()">❮</span>
-            <img id="mainImage" src="prod/images/<?= $images[0]['file_name'] ?>">
-            <span class="arrow right-arrow" onclick="nextImg()">❯</span>
+            <!-- THUMBNAILS -->
+            <div class="thumbnail-list">
+                <?php foreach ($images as $i => $img): ?>
+                    <img src="prod/images/<?= $img['file_name'] ?>"
+                        class="thumb <?= $i == 0 ? 'active' : '' ?>"
+                        onclick="showImg(<?= $i ?>)">
+                <?php endforeach; ?>
+            </div>
         </div>
-
-        <!-- THUMBNAILS -->
-        <div class="thumbnail-list">
-            <?php foreach ($images as $i => $img): ?>
-                <img src="prod/images/<?= $img['file_name'] ?>"
-                    class="thumb <?= $i == 0 ? 'active' : '' ?>"
-                    onclick="showImg(<?= $i ?>)">
-            <?php endforeach; ?>
-        </div>
+        <div class="product-info">
+            <h2><?= htmlspecialchars($product['name']); ?></h2>
+            <p><strong>Category:</strong> <?= htmlspecialchars($product['category']); ?></p>
+            <p><strong>Description:</strong> <?= htmlspecialchars($product['description']); ?></p>
+            <p><strong>Price:</strong> RM <?= htmlspecialchars(number_format($product['price'], 2)); ?></p>
+            <p><strong>Stock:</strong> <?= htmlspecialchars($product['stock']); ?></p>
+            </div>
 
     </div>
+
+
 
     <script>
         let images = [
