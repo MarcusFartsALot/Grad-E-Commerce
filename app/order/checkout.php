@@ -221,7 +221,7 @@ if (is_post() && isset($_POST['place_order'])) {
                             $grand_total += $subtotal;
                             ?>
                             <div class="flex">
-                                <img src="<?= BASE_URL ?>images/<?= $item['product_image']; ?>" class="image" alt="">
+                                <img src="<?= BASE_URL ?>product/prod/images/<?= $item['product_image']; ?>" class="image" alt="">
                                 <div>
                                     <h3 class="name"><?= $item['name']; ?></h3>
                                     <p class="price">$<?= number_format($item['price'], 2); ?> x <?= $item['quantity']; ?></p>

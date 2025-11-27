@@ -185,7 +185,7 @@ if (isset($_SESSION['user_id'])) {
                      <input type="hidden" name="cart_item_id" value="<?= htmlspecialchars($cart_item_id); ?>">
 
                      <div class="product-image">
-                        <img src="<?= BASE_URL ?>images/<?= htmlspecialchars($product_image); ?>"
+                        <img src="<?= BASE_URL ?>product/prod/images/<?= htmlspecialchars($product_image); ?>"
                               alt="<?= htmlspecialchars($product_name); ?>">
                      </div>
 
