@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Nov 27, 2025 at 02:30 PM
+-- Generation Time: Nov 27, 2025 at 03:20 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.0.30
 
@@ -52,7 +52,37 @@ INSERT INTO `admin_actions` (`action_id`, `user_id`, `action_type`, `description
 (10, 1, 'add', 'Added new product ID: 8', '2025-10-24 15:56:16'),
 (11, 1, 'add', 'Added new product ID: 9', '2025-10-24 16:09:34'),
 (12, 1, 'update', 'Updated product ID: 1', '2025-11-27 21:29:46'),
-(13, 1, 'add', 'Added new product ID: 10', '2025-11-27 21:30:18');
+(13, 1, 'add', 'Added new product ID: 10', '2025-11-27 21:30:18'),
+(14, 1, 'update', 'Updated product ID: 9', '2025-11-27 21:32:10'),
+(15, 1, 'update', 'Updated product ID: 10', '2025-11-27 21:49:24'),
+(16, 1, 'delete', 'Deleted product ID: 1', '2025-11-27 21:59:41'),
+(17, 1, 'delete', 'Deleted product ID: 4', '2025-11-27 21:59:42'),
+(18, 1, 'delete', 'Deleted product ID: 4', '2025-11-27 21:59:44'),
+(19, 1, 'delete', 'Deleted product ID: 4', '2025-11-27 21:59:56'),
+(20, 1, 'delete', 'Deleted product ID: 4', '2025-11-27 22:01:19'),
+(21, 1, 'delete', 'Deleted product ID: 5', '2025-11-27 22:01:21'),
+(22, 1, 'delete', 'Deleted product ID: 6', '2025-11-27 22:01:23'),
+(23, 1, 'delete', 'Deleted product ID: 7', '2025-11-27 22:01:24'),
+(24, 1, 'delete', 'Deleted product ID: 8', '2025-11-27 22:01:26'),
+(25, 1, 'delete', 'Deleted product ID: 9', '2025-11-27 22:01:27'),
+(26, 1, 'delete', 'Deleted product ID: 10', '2025-11-27 22:01:55'),
+(27, 1, 'add', 'Added new product ID: 11', '2025-11-27 22:04:34'),
+(28, 1, 'delete', 'Deleted product ID: 11', '2025-11-27 22:08:18'),
+(29, 1, 'add', 'Added new product ID: 12', '2025-11-27 22:09:15'),
+(30, 1, 'add', 'Added new product ID: 13', '2025-11-27 22:09:24'),
+(31, 1, 'add', 'Added new product ID: 14', '2025-11-27 22:09:33'),
+(32, 1, 'add', 'Added new product ID: 15', '2025-11-27 22:13:49'),
+(33, 1, 'add', 'Added new product ID: 16', '2025-11-27 22:13:58'),
+(34, 1, 'add', 'Added new product ID: 17', '2025-11-27 22:14:06'),
+(35, 1, 'update', 'Updated product ID: 15', '2025-11-27 22:14:34'),
+(36, 1, 'update', 'Updated product ID: 16', '2025-11-27 22:14:37'),
+(37, 1, 'update', 'Updated product ID: 17', '2025-11-27 22:14:40'),
+(38, 1, 'update', 'Updated product ID: 15', '2025-11-27 22:15:09'),
+(39, 1, 'update', 'Updated product ID: 16', '2025-11-27 22:15:12'),
+(40, 1, 'update', 'Updated product ID: 17', '2025-11-27 22:15:16'),
+(41, 1, 'add', 'Added new product ID: 18', '2025-11-27 22:18:36'),
+(42, 1, 'add', 'Added new product ID: 19', '2025-11-27 22:19:04'),
+(43, 1, 'add', 'Added new product ID: 20', '2025-11-27 22:19:25');
 
 -- --------------------------------------------------------
 
@@ -130,10 +160,10 @@ CREATE TABLE `orders` (
 --
 
 INSERT INTO `orders` (`order_id`, `user_id`, `address`, `order_date`, `total_amount`, `status`) VALUES
-(1, 3, NULL, '2025-10-21 00:54:39', 0.00, 'pending'),
 (2, 3, NULL, '2025-10-21 00:55:10', 30.99, 'cancelled'),
 (3, 3, NULL, '2025-10-25 00:34:49', 180.53, 'pending'),
-(4, 3, NULL, '2025-11-14 10:33:08', 10.99, 'pending');
+(4, 3, NULL, '2025-11-14 10:33:08', 10.99, 'pending'),
+(5, 3, NULL, '2025-11-27 21:35:56', 2.00, 'pending');
 
 -- --------------------------------------------------------
 
@@ -148,18 +178,6 @@ CREATE TABLE `order_items` (
   `quantity` int(11) NOT NULL,
   `subtotal` decimal(10,2) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Dumping data for table `order_items`
---
-
-INSERT INTO `order_items` (`order_item_id`, `order_id`, `product_id`, `quantity`, `subtotal`) VALUES
-(1, 2, 4, 1, 20.00),
-(2, 2, 5, 1, 10.99),
-(3, 3, 6, 6, 136.62),
-(4, 3, 9, 1, 10.99),
-(5, 3, 8, 1, 32.92),
-(6, 4, 5, 1, 10.99);
 
 -- --------------------------------------------------------
 
@@ -184,14 +202,15 @@ CREATE TABLE `products` (
 --
 
 INSERT INTO `products` (`product_id`, `name`, `category`, `description`, `price`, `stock`, `status`, `created_at`, `product_image`) VALUES
-(1, 'bingxian', 'Flowers', 'nigga', 20.00, 2, 'inactive', '2025-10-12 21:43:39', ''),
-(4, 'praga', '', 'praga boi', 20.00, 45, 'active', '2025-10-14 01:08:55', 'prod_68ed3227376c77.62049516.jpg'),
-(5, 'hi', '', 'praga boi', 10.99, 10, 'active', '2025-10-21 00:42:10', 'prod_68f6666244c878.67658690.jpg'),
-(6, 'hi', '', 'nigga boi', 22.77, 5, 'active', '2025-10-24 15:53:49', 'prod_68fb308d7343e0.30438480.jpg'),
-(7, 'dwadad', '', 'nigga', 22.00, 32, 'active', '2025-10-24 15:55:00', 'prod_68fb30d418d6e9.12256537.jpg'),
-(8, 'dw1qa', '', 'praga boi', 32.92, 12, 'active', '2025-10-24 15:56:16', 'prod_68fb3120636919.70701803.jpg'),
-(9, 'gown', '', 'praga is crazy handsome with his face women get crazy all over him like a magnet', 10.99, 100, 'active', '2025-10-24 16:09:34', 'prod_68fb343ee8f757.39747646.jpg'),
-(10, '2', 'Flowers', '2', 2.00, 2, 'active', '2025-11-27 21:30:18', 'prod_6928526a06ecf6.07685991.jpg');
+(12, 'Flower1', 'Flowers', 'flowerflowerflowerflowerflowerflowerflowerflower', 100.00, 100, 'active', '2025-11-27 22:09:15', 'prod_69285b8b67d627.78288272.webp'),
+(13, 'Flower2', 'Flowers', 'flowerflowerflowerflowerflowerflowerflowerflower', 100.00, 100, 'active', '2025-11-27 22:09:24', 'prod_69285b9464c952.05396823.webp'),
+(14, 'Flower3', 'Flowers', 'flowerflowerflowerflowerflowerflowerflowerflower', 100.00, 100, 'active', '2025-11-27 22:09:33', 'prod_69285b9d8e1c47.95967477.webp'),
+(15, 'Gown1', 'GraduationGown', 'GownGownGownGownGownGownGownGownGownGownGownGown', 200.00, 200, 'active', '2025-11-27 22:13:49', 'prod_69285c9d76b038.13222898.jpg'),
+(16, 'Gown2', 'GraduationGown', 'GownGownGownGownGownGownGownGownGownGownGownGown', 200.00, 200, 'active', '2025-11-27 22:13:58', 'prod_69285ca6bdc2c0.15099673.jpg'),
+(17, 'Gown3', 'GraduationGown', 'GownGownGownGownGownGownGownGownGownGownGownGown', 200.00, 200, 'active', '2025-11-27 22:14:06', 'prod_69285caeb680a2.77952171.jpg'),
+(18, 'Dolls1', 'Dolls', 'DollsDollsDollsDollsDollsDollsDolls', 300.00, 300, 'active', '2025-11-27 22:18:36', 'prod_69285dbce2e7a9.66858190.jpg'),
+(19, 'Dolls2', 'Dolls', 'DollsDollsDollsDollsDollsDollsDolls', 300.00, 300, 'active', '2025-11-27 22:19:04', 'prod_69285dd83091d5.07450091.jpg'),
+(20, 'Dolls3', 'Dolls', 'DollsDollsDollsDollsDollsDollsDolls', 300.00, 300, 'active', '2025-11-27 22:19:25', 'prod_69285ded6d0a18.52698778.jpg');
 
 -- --------------------------------------------------------
 
@@ -218,7 +237,28 @@ INSERT INTO `product_images` (`image_id`, `product_id`, `file_name`, `created_at
 (57, 10, 'prod_6928526a06ecf6.07685991.jpg', '2025-11-27 13:30:18'),
 (58, 10, 'prod_6928526a0728a6.96159276.png', '2025-11-27 13:30:18'),
 (59, 10, 'prod_6928526a074920.08713322.jpg', '2025-11-27 13:30:18'),
-(60, 10, 'prod_6928526a076a86.64327280.jpg', '2025-11-27 13:30:18');
+(60, 10, 'prod_6928526a076a86.64327280.jpg', '2025-11-27 13:30:18'),
+(68, 12, 'prod_69285b8b67d627.78288272.webp', '2025-11-27 14:09:15'),
+(69, 12, 'prod_69285b8b680803.21440503.webp', '2025-11-27 14:09:15'),
+(70, 13, 'prod_69285b9464c952.05396823.webp', '2025-11-27 14:09:24'),
+(71, 13, 'prod_69285b9464fb37.31683873.webp', '2025-11-27 14:09:24'),
+(72, 14, 'prod_69285b9d8e1c47.95967477.webp', '2025-11-27 14:09:33'),
+(73, 14, 'prod_69285b9d8e4a92.33832934.webp', '2025-11-27 14:09:33'),
+(74, 14, 'prod_69285b9d8e6cd7.39612435.webp', '2025-11-27 14:09:33'),
+(75, 15, 'prod_69285c9d76b038.13222898.jpg', '2025-11-27 14:13:49'),
+(76, 15, 'prod_69285c9d76f382.29075535.jpg', '2025-11-27 14:13:49'),
+(77, 16, 'prod_69285ca6bdc2c0.15099673.jpg', '2025-11-27 14:13:58'),
+(78, 16, 'prod_69285ca6bdf891.14803673.jpg', '2025-11-27 14:13:58'),
+(79, 17, 'prod_69285caeb680a2.77952171.jpg', '2025-11-27 14:14:06'),
+(80, 17, 'prod_69285caeb6b654.64865222.jpg', '2025-11-27 14:14:06'),
+(81, 18, 'prod_69285dbce2e7a9.66858190.jpg', '2025-11-27 14:18:36'),
+(82, 18, 'prod_69285dbce31f98.96217458.jpg', '2025-11-27 14:18:36'),
+(83, 18, 'prod_69285dbce5f3d6.65600215.jpg', '2025-11-27 14:18:36'),
+(84, 18, 'prod_69285dbce62ff2.42459013.jpg', '2025-11-27 14:18:36'),
+(85, 19, 'prod_69285dd83091d5.07450091.jpg', '2025-11-27 14:19:04'),
+(86, 19, 'prod_69285dd830c3b0.15167647.jpg', '2025-11-27 14:19:04'),
+(87, 20, 'prod_69285ded6d0a18.52698778.jpg', '2025-11-27 14:19:25'),
+(88, 20, 'prod_69285ded6d4242.46331491.jpg', '2025-11-27 14:19:25');
 
 -- --------------------------------------------------------
 
@@ -326,7 +366,7 @@ ALTER TABLE `users`
 -- AUTO_INCREMENT for table `admin_actions`
 --
 ALTER TABLE `admin_actions`
-  MODIFY `action_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=14;
+  MODIFY `action_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=44;
 
 --
 -- AUTO_INCREMENT for table `banners`
@@ -344,31 +384,31 @@ ALTER TABLE `carts`
 -- AUTO_INCREMENT for table `cart_items`
 --
 ALTER TABLE `cart_items`
-  MODIFY `cart_item_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=16;
+  MODIFY `cart_item_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=18;
 
 --
 -- AUTO_INCREMENT for table `orders`
 --
 ALTER TABLE `orders`
-  MODIFY `order_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `order_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT for table `order_items`
 --
 ALTER TABLE `order_items`
-  MODIFY `order_item_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+  MODIFY `order_item_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
 -- AUTO_INCREMENT for table `products`
 --
 ALTER TABLE `products`
-  MODIFY `product_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
+  MODIFY `product_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=21;
 
 --
 -- AUTO_INCREMENT for table `product_images`
 --
 ALTER TABLE `product_images`
-  MODIFY `image_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=61;
+  MODIFY `image_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=89;
 
 --
 -- AUTO_INCREMENT for table `users`
