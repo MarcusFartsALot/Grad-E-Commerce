@@ -33,8 +33,8 @@ $total_cart_items = count_cart_items($conn, $user_id);
             </label>
 
             <a class="home-link" href="<?= BASE_URL ?>home.php">
-                <p class="logo"><strong>MBV</strong></p>
-                <!-- <img src="http://localhost/PHPASS/app/images/gradlogo.png" width="10px" height="auto"/> -->
+                <i class="fa-solid fa-graduation-cap" style="margin-right : 10px; font-size : 25px;"></i>
+                <p class="logo"><strong>NaBeGrad</strong></p>
             </a>
 
             <div class="sub-container" style="display : flex;">
