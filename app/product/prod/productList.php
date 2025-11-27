@@ -34,37 +34,49 @@ if (isset($_POST['delete'])) {
         $check_product->execute([$id]);
 
         if ($check_product->rowCount() > 0) {
-            // Delete image file if exists
             $product = $check_product->fetch(PDO::FETCH_ASSOC);
-            if (!empty($product['product_image']) && file_exists('../images/' . $product['product_image'])) {
-                unlink('../images/' . $product['product_image']);
+
+            // --- DELETE ALL LOCAL IMAGES ---
+            $stmt_images = $conn->prepare("SELECT file_name FROM product_images WHERE product_id = ?");
+            $stmt_images->execute([$id]);
+            $images = $stmt_images->fetchAll(PDO::FETCH_ASSOC);
+
+            foreach ($images as $img) {
+                $img_path = '../prod/images/' . $img['file_name'];
+                if (file_exists($img_path)) {
+                    unlink($img_path); // delete the file
+                }
             }
+
+            // Delete image records from database
+            $conn->prepare("DELETE FROM product_images WHERE product_id = ?")->execute([$id]);
 
             // Log delete action
             $log_action = $conn->prepare("INSERT INTO `admin_actions` (user_id, action_type, description) VALUES (?, 'delete', ?)");
             $log_action->execute([$admin_id, 'Deleted product ID: ' . $id]);
 
-            // Attempt to delete product
+            // Delete product
             $delete_product = $conn->prepare("DELETE FROM `products` WHERE product_id = ?");
             $delete_product->execute([$id]);
 
-            temp('info', "Product '$id' deleted successfully");
+            temp('info', "Product '$id' and its images deleted successfully");
+
         } else {
             temp('info', "Product '$id' not found or already deleted");
         }
 
     } catch (PDOException $e) {
         if ($e->getCode() == '23000') {
-            // Foreign key constraint violation
             temp('info', "Cannot delete product '$id' because it is being used.");
         } else {
-            throw $e; // re-throw other exceptions
+            throw $e;
         }
     }
 
     redirect('productList.php');
     exit();
 }
+
 
 
 // --- FETCH ALL PRODUCTS ---
