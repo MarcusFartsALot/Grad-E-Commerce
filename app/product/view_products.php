@@ -139,8 +139,7 @@ if (isset($_POST['add_to_cart'])) {
                             </div>
                             <div class="product-info">
                                 <h3 class="name"><?= htmlspecialchars($fetch_product['name']); ?></h3>
-                                <p class="description"><?= htmlspecialchars(substr($fetch_product['description'], 0, 500)); ?></p>
-                            </div>
+                                </div>
                             <div class="price-container">
                                 <p class="price">RM <?= htmlspecialchars($fetch_product['price']); ?></p>
                                 <input type="hidden" name="product_id" value="<?= htmlspecialchars($fetch_product['product_id']); ?>">
