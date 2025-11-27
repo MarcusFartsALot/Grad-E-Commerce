@@ -22,7 +22,7 @@ auth('admin');
 
   <div class="sidebar">
     <div class="logo-details">
-      <i class='bx bxl-c-plus-plus icon'></i>
+      <i class="fa-solid fa-graduation-cap icon"></i>
       <div class="logo_name">
         <?php echo ucfirst($_SESSION['user_role']); ?>
       </div>

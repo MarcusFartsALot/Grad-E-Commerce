@@ -64,7 +64,8 @@ if (isset($_POST['update'])) {
             }
         }
 
-        echo "<script>alert('Profile updated successfully!'); window.location.href='manager_admin_edit_profile.php';</script>";
+        temp('info', 'Profile updated successfully!');
+        redirect(BASE_URL . 'user/edit_profile.php');
         exit;
     }
 }
@@ -77,7 +78,7 @@ if (isset($_POST['update'])) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Edit Profile</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css">
-    <link rel="stylesheet" href="../css/edit_profile.css">
+    <link rel="stylesheet" href="<?= BASE_URL ?>css/edit_profile.css">
 </head>
 
 <body>

@@ -133,7 +133,7 @@ $_title = 'Login';
                         <?= err('password') ?>
                     </div>
 
-                    <a href="#" class="forgot-pass-link">Forgot password?</a>
+                    <a href="forgot_password.php" class="forgot-pass-link">Forgot password?</a>
                     <button type="submit" name="login">Log In</button>
                 </form>
 

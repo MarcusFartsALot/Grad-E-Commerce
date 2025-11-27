@@ -29,6 +29,7 @@
 }
 
 .sidebar .logo-details .icon {
+  font-size : 20px;
   opacity: 0;
   transition: all 0.5s ease;
 }
