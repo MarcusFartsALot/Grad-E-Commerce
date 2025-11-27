@@ -66,14 +66,14 @@ if (isset($_POST['add_to_cart'])) {
         $select_cart = $conn->prepare("SELECT * FROM carts WHERE user_id = ? LIMIT 1");
         $select_cart->execute([$user_id]);
 
-      if ($select_cart->rowCount() > 0) {
-         $fetch_cart = $select_cart->fetch(PDO::FETCH_ASSOC);
-         $cart_id = $fetch_cart['cart_id'];
-      } else {
-         $create_cart = $conn->prepare("INSERT INTO carts (user_id) VALUES (?)");
-         $create_cart->execute([$user_id]);
-         $cart_id = $conn->lastInsertId();
-      }
+        if ($select_cart->rowCount() > 0) {
+            $fetch_cart = $select_cart->fetch(PDO::FETCH_ASSOC);
+            $cart_id = $fetch_cart['cart_id'];
+        } else {
+            $create_cart = $conn->prepare("INSERT INTO carts (user_id) VALUES (?)");
+            $create_cart->execute([$user_id]);
+            $cart_id = $conn->lastInsertId();
+        }
 
         // Step 2: Check if item already in cart
         $verify_item = $conn->prepare("SELECT * FROM cart_items WHERE cart_id = ? AND product_id = ?");
@@ -105,60 +105,63 @@ if (isset($_POST['add_to_cart'])) {
 
 <body>
 
-<section class="products">
-    <div class="heading">
-        <h1><span>Products</span></h1>
-    </div>
+    <section class="products">
+        <div class="heading">
+            <h1><span>Products</span></h1>
+        </div>
 
-    <!-- SEARCH + CATEGORY + PRICE -->
-    <div class="search-bar">
-        <input type="text" id="search-input" placeholder="Search products..." value="<?= htmlspecialchars($search_query) ?>">
-        <select id="category-select">
-            <option value="all">All Categories</option>
-            <?php foreach($categories as $cat): ?>
-                <option value="<?= htmlspecialchars($cat) ?>" <?= $cat === $selected_category ? 'selected' : '' ?>>
-                    <?= htmlspecialchars($cat) ?>
-                </option>
-            <?php endforeach; ?>
-        </select>
-        <input type="number" id="min-price" placeholder="Min Price" value="<?= htmlspecialchars($min_price) ?>" min="0">
-        <input type="number" id="max-price" placeholder="Max Price" value="<?= htmlspecialchars($max_price) ?>" min="0">
-        <button id="search-btn">Search</button>
-    </div>
+        <!-- SEARCH + CATEGORY + PRICE -->
+        <div class="search-bar">
+            <input type="text" id="search-input" placeholder="Search products..." value="<?= htmlspecialchars($search_query) ?>">
+            <select id="category-select">
+                <option value="all">All Categories</option>
+                <?php foreach ($categories as $cat): ?>
+                    <option value="<?= htmlspecialchars($cat) ?>" <?= $cat === $selected_category ? 'selected' : '' ?>>
+                        <?= htmlspecialchars($cat) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+            <input type="number" id="min-price" placeholder="Min Price" value="<?= htmlspecialchars($min_price) ?>" min="0">
+            <input type="number" id="max-price" placeholder="Max Price" value="<?= htmlspecialchars($max_price) ?>" min="0">
+            <button id="search-btn">Search</button>
+        </div>
 
-    <div class="box-container">
-        <?php
-        
-        if ($select_products->rowCount() > 0) {
-            while ($fetch_product = $select_products->fetch(PDO::FETCH_ASSOC)) {
-               ?>
-               <form action="" method="POST" class="box">
-                  <div class="image-container">
-                     <img src="http://localhost/PHPASS/app/product/prod/images/<?= htmlspecialchars($fetch_product['product_image']); ?>" class="image" alt="">
-                  </div>
-                  <div class="product-info">
-                     <h3 class="name"><?= htmlspecialchars($fetch_product['name']); ?></h3>
-                     <p class="description"><?= htmlspecialchars(substr($fetch_product['description'], 0, 500)); ?></p>
-                  </div>
-                  <div class="price-container">
-                     <p class="price">RM <?= htmlspecialchars($fetch_product['price']); ?></p>
-                     <input type="hidden" name="product_id" value="<?= htmlspecialchars($fetch_product['product_id']); ?>">
-                     <input type="hidden" name="qty" value="1">
-                  </div>
-                  <input type="submit" name="add_to_cart" value="ADD TO CART" class="cart-btn">
-               </form>
-               <?php
+        <div class="box-container">
+            <?php
+
+            if ($select_products->rowCount() > 0) {
+                while ($fetch_product = $select_products->fetch(PDO::FETCH_ASSOC)) {
+            ?>
+                    <a style="text-decoration: none;" href="productDESC.php?product_id=<?= htmlspecialchars($fetch_product['product_id']); ?> ">
+                        <form action="" method="POST" class="box">
+                            <div class="image-container">
+                                <img src="http://localhost/PHPASS/app/product/prod/images/<?= htmlspecialchars($fetch_product['product_image']); ?>" class="image" alt="">
+                            </div>
+                            <div class="product-info">
+                                <h3 class="name"><?= htmlspecialchars($fetch_product['name']); ?></h3>
+                                <p class="description"><?= htmlspecialchars(substr($fetch_product['description'], 0, 500)); ?></p>
+                            </div>
+                            <div class="price-container">
+                                <p class="price">RM <?= htmlspecialchars($fetch_product['price']); ?></p>
+                                <input type="hidden" name="product_id" value="<?= htmlspecialchars($fetch_product['product_id']); ?>">
+                                <input type="hidden" name="qty" value="1">
+                            </div>
+                            <input type="submit" name="add_to_cart" value="ADD TO CART" class="cart-btn">
+                        </form>
+                    </a>
+            <?php
+                }
+            } else {
+                echo '<p class="empty">No products found!</p>';
             }
-         } else {
-            echo '<p class="empty">No products found!</p>';
-         }
-         ?>
-    </div>
-</section>
+            ?>
+        </div>
+    </section>
 
-<?php include '../footer.php'; ?>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/2.1.2/sweetalert.min.js"></script>
-<script src="<?= BASE_URL ?>js/product-search.js"></script>
+    <?php include '../footer.php'; ?>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/2.1.2/sweetalert.min.js"></script>
+    <script src="<?= BASE_URL ?>js/product-search.js"></script>
 
 </body>
+
 </html>
