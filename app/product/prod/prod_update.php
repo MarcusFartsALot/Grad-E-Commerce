@@ -8,24 +8,26 @@ if (!isset($_SESSION['user_id'])) {
 }
 
 $admin_id = $_SESSION['user_id'];
-$product_id = $_GET['id'] ?? null;
+$product_id = req('pid') ?? null;
 
 if (!$product_id) {
-    die("Product ID is required!");
+    die("Product ID not found!");
 }
 
 // Fetch existing product
-$product = $conn->prepare("SELECT * FROM `products` WHERE product_id = ?");
-$product->execute([$product_id]);
+$pdo = $conn->prepare("SELECT * FROM `products` WHERE product_id = ?");
+$pdo->execute([$product_id]);
+$product_data = $pdo->fetch(PDO::FETCH_ASSOC);
 
-if ($product->rowCount() == 0) {
-    die("Product not found!");
-}
-
-$product_data = $product->fetch(PDO::FETCH_ASSOC);
+// Load all images for this product
+$stmt = $conn->prepare("SELECT file_name FROM product_images WHERE product_id = ?");
+$stmt->execute([$product_id]);
+$images = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 // --- UPDATE PRODUCT ---
 if (isset($_POST['update'])) {
+
+    // Basic fields
     $name = $_POST['name'];
     $categoryValue = $_POST['category'];
     $description = $_POST['description'];
@@ -33,44 +35,128 @@ if (isset($_POST['update'])) {
     $stock = $_POST['stock'];
     $status = $_POST['status'] ?? 'active';
 
-    // Check for new image upload
-    $image_name = $_FILES['product_image']['name'];
-    $image_tmp_name = $_FILES['product_image']['tmp_name'];
-    $image_folder = '../../images/';
-    $new_image_name = $product_data['product_image']; // Default use current image
-
     $_err = [];
 
-    // Validate inputs
-    if (empty($name) || empty($price) || empty($stock) || empty($categoryValue)) {
+    // Validate fields
+    if (empty($name) || empty($price) || empty($stock)) {
         $_err['fields'] = "All fields except description are required.";
     }
 
-    // Handle new image upload if uploaded
-    if (!empty($image_name)) {
-        $ext = pathinfo($image_name, PATHINFO_EXTENSION);
-        $new_image_name = uniqid('prod_', true) . '.' . $ext;
-        $target_file = $image_folder . $new_image_name;
+    if (empty($categoryValue)) {
+        $categoryValue = $product_data['category'];
+    }
 
-        if (!file_exists($image_folder)) {
-            mkdir($image_folder, 0777, true);
+    // IMAGE LOGIC START ------------------------------
+
+    $image_folder = __DIR__ . "/images/";  // product/prod/images/
+
+    if (!file_exists($image_folder)) {
+        mkdir($image_folder, 0777, true);
+    }
+
+    // Keep old main image unless replaced
+    $main_image = $product_data['product_image'];
+
+    $saved_images = []; // store ALL uploaded images
+
+    $files_uploaded = !empty($_FILES['product_image']['name'][0]);
+
+    if ($files_uploaded) {
+
+
+        // DELETE ALL OLD IMAGES (MAIN + EXTRA)
+        $image_folder = __DIR__ . "/images/";
+
+        // 1. DELETE EXTRA IMAGES FROM product_images TABLE
+        $old_images = $conn->prepare("SELECT file_name FROM product_images WHERE product_id = ?");
+        $old_images->execute([$product_id]);
+        $old_images = $old_images->fetchAll(PDO::FETCH_ASSOC);
+
+        foreach ($old_images as $img) {
+            $file_path = $image_folder . $img['file_name'];
+
+            if (file_exists($file_path)) {
+                unlink($file_path);   // <--- DELETE LOCAL FILE
+            }
         }
 
-        move_uploaded_file($image_tmp_name, $target_file);
+        // Delete DB rows
+        $conn->prepare("DELETE FROM product_images WHERE product_id = ?")
+            ->execute([$product_id]);
 
-        // Optionally delete old image
-        if (!empty($product_data['product_image']) && file_exists($image_folder . $product_data['product_image'])) {
-            unlink($image_folder . $product_data['product_image']);
+
+        // 2. DELETE OLD MAIN IMAGE FROM products TABLE
+        if (!empty($product_data['product_image'])) {
+            $main_path = $image_folder . $product_data['product_image'];
+
+            if (file_exists($main_path)) {
+                unlink($main_path);   // <--- DELETE MAIN IMAGE FILE
+            }
+        }
+
+        foreach ($_FILES['product_image']['name'] as $i => $img_name) {
+
+            if ($img_name == "") continue;
+
+            $tmp = $_FILES['product_image']['tmp_name'][$i];
+            $ext = pathinfo($img_name, PATHINFO_EXTENSION);
+            $new_name = uniqid('prod_', true) . "." . $ext;
+
+            $target = $image_folder . $new_name;
+
+            if (move_uploaded_file($tmp, $target)) {
+
+                // FIRST uploaded image = NEW MAIN IMAGE
+                if ($i == 0) {
+
+                    // delete old main image
+                    if (
+                        !empty($product_data['product_image']) &&
+                        file_exists($image_folder . $product_data['product_image'])
+                    ) {
+
+                        unlink($image_folder . $product_data['product_image']);
+                    }
+
+                    $main_image = $new_name;
+                }
+
+                $saved_images[] = $new_name;
+            }
         }
     }
 
-    // Update DB if no errors
+
+    // Save new images (if any)
+    foreach ($saved_images as $img) {
+        $insert = $conn->prepare("
+        INSERT INTO product_images (product_id, file_name)
+        VALUES (?, ?)
+    ");
+        $insert->execute([$product_id, $img]);
+    }
+
+
+    // IMAGE LOGIC END --------------------------------
+
+
+    // UPDATE PRODUCT INFO -----------------------------
     if (empty($_err)) {
+
         try {
-            $update_query = $conn->prepare("UPDATE `products` SET 
-                name = ?, category = ?, description = ?, price = ?, stock = ?, status = ?, product_image = ? 
-                WHERE product_id = ?"
-            );
+
+
+            $update_query = $conn->prepare("
+                UPDATE `products` SET 
+                    name = ?, 
+                    category = ?, 
+                    description = ?, 
+                    price = ?, 
+                    stock = ?, 
+                    status = ?, 
+                    product_image = ?
+                WHERE product_id = ?
+            ");
 
             $update_query->execute([
                 $name,
@@ -79,22 +165,26 @@ if (isset($_POST['update'])) {
                 $price,
                 $stock,
                 $status,
-                $new_image_name,
+                $main_image,   // <-- updated or existing main image
                 $product_id
             ]);
 
-            // Log admin action
-            $log = $conn->prepare("INSERT INTO `admin_actions` (user_id, action_type, description) VALUES (?, 'update', ?)");
+            // LOG ADMIN ACTION
+            $log = $conn->prepare("
+                INSERT INTO admin_actions (user_id, action_type, description)
+                VALUES (?, 'update', ?)
+            ");
             $log->execute([$admin_id, 'Updated product ID: ' . $product_id]);
 
             temp('info', "Product '$product_id' updated successfully");
             redirect('productList.php');
             exit();
         } catch (PDOException $e) {
-            $errors['db'] = "Database error: " . $e->getMessage();
+            $_err['db'] = "Database error: " . $e->getMessage();
         }
     }
 }
+
 ?>
 
 <!DOCTYPE html>
@@ -138,14 +228,7 @@ if (isset($_POST['update'])) {
                     <label>CATEGORY</label>
                     <div class="input-group">
                         <?php
-                        $gcategory = [
-                            "Flowers" => "Flowers",
-                            "GraduationGown" => "GraduationGown",
-                            "GraduationScroll" => "GraduationScroll",
-                            "Dolls" => "Dolls",
-                            "Hats" => "Hats"
-                        ];
-                        html_select('category', $gcategory, $product_data['category'], "required");
+                        html_select('category', $gcategory, $product_data['category']);
                         ?>
                     </div>
                 </div>
@@ -174,19 +257,16 @@ if (isset($_POST['update'])) {
                 <div class="form-group">
                     <label>CURRENT PROFILE IMAGE</label>
                     <div class="image-container">
-                        <?php if ($product_data['product_image']): ?>
-                            <img src="<?= BASE_URL ?>images/<?= htmlspecialchars($product_data['product_image']); ?>"
-                                width="80">
-                        <?php else: ?>
-                            <p>No image</p>
-                        <?php endif; ?>
+                        <?php foreach ($images as $i => $img): ?>
+                            <img src="../prod/images/<?= $img['file_name'] ?>">
+                        <?php endforeach; ?>
                     </div>
                 </div>
 
                 <div class="form-group">
                     <label>PROFILE IMAGE</label>
                     <div class="input-group">
-                        <?php html_file('product_image', 'image/*'); ?>
+                        <?php html_file('product_image[]', 'accept="image/*" ', 'multiple') ?>
                     </div>
                 </div>
 

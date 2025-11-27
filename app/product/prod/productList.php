@@ -80,6 +80,8 @@ $products = $fetch_products->fetchAll(PDO::FETCH_ASSOC);
    <meta charset="UTF-8">
    <title>Manage Products</title>
    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css">
+   <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+   <script src="../../js/app.js"></script>
    <link rel="stylesheet" href="<?= BASE_URL ?>css/crud_product.css">
    <link rel="stylesheet" href="<?= BASE_URL ?>css/pager.css">
 </head>
@@ -125,7 +127,7 @@ $products = $fetch_products->fetchAll(PDO::FETCH_ASSOC);
                   <td>
                      <div class="image-container">
                         <?php if (!empty($product['product_image'])): ?>
-                           <img src="../../images/<?= htmlspecialchars($product['product_image']); ?>" alt="Product Image">
+                           <img src="./images/<?= htmlspecialchars($product['product_image']); ?>" alt="Product Image">
                         <?php else: ?>
                            <img src="../../images/default.png" alt="No Image">
                         <?php endif; ?>
@@ -138,7 +140,9 @@ $products = $fetch_products->fetchAll(PDO::FETCH_ASSOC);
                   <td><?= $product['stock']; ?></td>
                   <td><?= ucfirst($product['status']); ?></td>
                   <td><?= $product['created_at']; ?></td>
-                  <td><a href="prod_update.php?id=<?= $product['product_id']; ?>" class="btn edit">Update</a></td>
+                  <td><button data-get="prod_update.php?pid=<?= $product['product_id']; ?>" class="btn edit">Modify</button></td>
+                  
+                  
                   <td>
                      <form action="" method="POST">
                         <input type="hidden" name="product_id" value="<?= $product['product_id']; ?>">
@@ -153,7 +157,8 @@ $products = $fetch_products->fetchAll(PDO::FETCH_ASSOC);
       <?= $p->html("name=$name&category=$category") ?>
    </section>
 
-   <script src="../../js/popup.js"></script>
+
+
    <?php if (!empty($_err)): ?>
       <script>
          document.addEventListener('DOMContentLoaded', function() {

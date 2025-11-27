@@ -134,7 +134,7 @@ if (isset($_POST['add_to_cart'])) {
                ?>
                <form action="" method="POST" class="box">
                   <div class="image-container">
-                     <img src="http://localhost/PHPASS/app/images/<?= htmlspecialchars($fetch_product['product_image']); ?>" class="image" alt="">
+                     <img src="http://localhost/PHPASS/app/product/prod/images/<?= htmlspecialchars($fetch_product['product_image']); ?>" class="image" alt="">
                   </div>
                   <div class="product-info">
                      <h3 class="name"><?= htmlspecialchars($fetch_product['name']); ?></h3>
