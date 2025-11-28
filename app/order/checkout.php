@@ -1,10 +1,8 @@
 <?php
 include_once '../_base.php';
 
-if (!isset($_SESSION['user_id']) || $_SESSION['user_role'] !== 'customer') {
-    redirect(BASE_URL . 'login_form.php');
-    exit();
-}
+auth("customer","admin");
+
 
 if (is_post() && isset($_POST['place_order'])) {
     $name = filter_var($_POST['name'], FILTER_SANITIZE_STRING);

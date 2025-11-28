@@ -1,5 +1,5 @@
 <?php
-include '../header.php';
+include_once '../_base.php';
 
 if (isset($_POST['update_cart'])) {
    $cart_item_id = $_POST['cart_item_id'];
@@ -8,7 +8,7 @@ if (isset($_POST['update_cart'])) {
    $update_qty = $conn->prepare("UPDATE cart_items SET quantity = ? WHERE cart_item_id = ? AND cart_id = ?");
    $update_qty->execute([$qty, $cart_item_id, $cart_id]);
 
-   $success_msg[] = 'Cart quantity updated!';
+   temp('info', 'Cart quantity updated!');
 }
 
 if (isset($_POST['delete_item'])) {
@@ -27,9 +27,9 @@ if (isset($_POST['delete_item'])) {
       // Delete from cart_items table
       $delete_item = $conn->prepare("DELETE FROM cart_items WHERE cart_item_id = ? AND cart_id = ?");
       $delete_item->execute([$cart_item_id, $cart_id]);
-      $success_msg[] = 'Cart item deleted!';
+         temp('info', 'Cart item deleted!');
    } else {
-      $warning_msg[] = 'Cart item already deleted or not found!';
+         temp('info', 'Cart item already deleted or not found!');
    }
 }
 
@@ -54,15 +54,15 @@ if (isset($_POST['empty_cart'])) {
             // Delete all items from cart_items
             $delete_all = $conn->prepare("DELETE FROM cart_items WHERE cart_id = ?");
             $delete_all->execute([$cart_id]);
-            $success_msg[] = 'Cart emptied!';
+            temp('info', 'Cart emptied!');
          } else {
-            $warning_msg[] = 'Cart already emptied!';
+            temp('info', 'Cart already emptied!');
          }
       } else {
-         $warning_msg[] = 'No cart found for this user!';
+         temp('info', 'No cart found for this user!');
       }
    } else {
-      $warning_msg[] = 'You must be logged in to empty your cart!';
+      temp('info', 'You must be logged in to empty your cart!');
    }
 }
 
@@ -115,7 +115,9 @@ if (isset($_SESSION['user_id'])) {
    <link rel="stylesheet" href="http://localhost/PHPASS/app/css/shoppingcart.css">
 
 </head>
-
+<?php
+include '../header.php';
+?>
 <body>
    <section>
       <?php
@@ -259,8 +261,6 @@ if (isset($_SESSION['user_id'])) {
          }
       }
    </script>
-
-   <?php include 'includes/alert.php'; ?>
 
 </body>
 

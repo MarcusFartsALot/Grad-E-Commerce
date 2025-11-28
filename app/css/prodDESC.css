@@ -126,6 +126,110 @@
     color: #333;
 }
 
+.cart-form {
+    margin-top: 15px;
+}
+
+.qty-box {
+    display: flex;
+    align-items: center;
+    margin: 10px 0;
+}
+
+.qty-btn {
+    width: 32px;
+    height: 32px;
+    background: #ddd;
+    border: none;
+    cursor: pointer;
+    font-size: 20px;
+    border-radius: 5px;
+}
+
+#qtyInput {
+    width: 60px;
+    text-align: center;
+    margin: 0 10px;
+    font-size: 16px;
+}
+
+.cart-form {
+    margin-top: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.qty-box {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.qty-btn {
+    padding: 5px 10px;
+    cursor: pointer;
+    background: #1f1f21;
+    color: white;
+    border: none;
+    border-radius: 5px;
+}
+
+.add-cart-btn {
+    padding: 8px 0;
+    background: #ff6b6b;
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+    border-radius: 5px;
+    transition: 0.3s;
+}
+
+.add-cart-btn:hover {
+    background: #ff4757;
+}
+
+.back-btn {
+    padding: 6px 12px;
+    background: #ccc;
+    border: none;
+    cursor: pointer;
+    border-radius: 5px;
+}
+
+.wishlist-container {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 8px;
+    border: none;
+    background: transparent;
+}
+
+.wishlist-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    margin-top: 10px;
+    font-size: 24px;
+}
+
+.wishlist-btn .fa-heart {
+    color: #888;
+    transition: 0.3s;
+}
+
+.wishlist-btn .fa-heart.active {
+    color: red;
+    transform: scale(1.2);
+}
+
+
+
+
+
 /* Responsive: stack on small screens */
 @media (max-width: 900px) {
     .gallery-wrapper {
