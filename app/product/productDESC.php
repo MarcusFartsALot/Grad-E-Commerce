@@ -94,14 +94,14 @@ if (empty($images)) {
         <!-- MAIN IMAGE -->
         <div class="main-img-box">
             <span class="arrow left-arrow" onclick="prevImg()">❮</span>
-            <img id="mainImage" src="prod/images/<?= $images[0]['file_name'] ?>">
+            <img id="mainImage" src="<?= BASE_URL ?>images/products<?= $images[0]['file_name'] ?>">
             <span class="arrow right-arrow" onclick="nextImg()">❯</span>
         </div>
 
         <!-- THUMBNAILS -->
         <div class="thumbnail-list">
             <?php foreach ($images as $i => $img): ?>
-                <img src="prod/images/<?= $img['file_name'] ?>"
+                <img src="<?= BASE_URL ?>images/products<?= $img['file_name'] ?>"
                      class="thumb <?= $i == 0 ? 'active' : '' ?>"
                      onclick="showImg(<?= $i ?>)">
             <?php endforeach; ?>
@@ -141,7 +141,7 @@ if (empty($images)) {
 
 <script>
     let images = [
-        <?php foreach ($images as $img): ?> "prod/images/<?= $img['file_name'] ?>",
+        <?php foreach ($images as $img): ?> "<?= BASE_URL ?>images/products<?= $img['file_name'] ?>",
         <?php endforeach; ?>
     ];
 
