@@ -1,0 +1,37 @@
+.search-bar {
+    text-align: center;
+    margin: 20px 0;
+}
+
+.search-bar input,
+.search-bar select {
+    padding: 10px;
+    margin-right: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size : 12px;
+}
+
+.search-bar input[type=number] {
+    width: 10%;
+}
+
+.search-bar input[type=text] {
+    width: 25%;
+}
+
+.search-bar select {
+    width: 15%;
+    padding : 9px;
+}
+
+.search-bar button {
+    padding: 10px 20px;
+    cursor: pointer;
+    background: #444;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-size : 12px;
+    font-weight : bold;
+}

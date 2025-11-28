@@ -82,7 +82,7 @@ try {
             <div class="wrapper-inner swiper-wrapper">
                <?php foreach ($banners as $banner): ?>
                   <div class="slide swiper-slide">
-                     <img src="http://localhost/PHPASS/app/images/banners/<?= htmlspecialchars($banner['image_path']); ?>"
+                     <img src="<?= BASE_URL ?>images/banners/<?= htmlspecialchars($banner['image_path']); ?>"
                         alt="<?= htmlspecialchars($banner['title']); ?>" class="image">
                      <div class="bg-info">
                         <p>Banner Slide</p>

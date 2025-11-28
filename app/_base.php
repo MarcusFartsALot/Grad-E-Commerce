@@ -118,17 +118,31 @@ function html_password($key, $attr = '') {
     echo "<input type='password' id='$key' name='$key' value='' $attr>";
 }
 
-// Generate <input type='number'>
-function html_number($key, $min = '', $max = '', $step = '', $attr = '') {
-    $value = encode($GLOBALS[$key] ?? '');
-    echo "<input type='number' id='$key' name='$key' value='$value'
-                 min='$min' max='$max' step='$step' $attr>";
-}
 
 // Generate <input type='search'>
-function html_search($key, $attr = '') {
-    $value = encode($GLOBALS[$key] ?? '');
+function html_search($key, $value = '', $attr = '') {
+    $value = encode($value);
     echo "<input type='search' id='$key' name='$key' value='$value' $attr>";
+}
+
+// Generate <select>
+function html_select($key, $items, $default = '- Select One -', $attr = '', $selected_value = '') {
+    $selected_value = encode($selected_value);
+    echo "<select id='$key' name='$key' $attr>";
+    if ($default !== null) {
+        echo "<option value=''>$default</option>";
+    }
+    foreach ($items as $id => $text) {
+        $state = $id == $selected_value ? 'selected' : '';
+        echo "<option value='$id' $state>$text</option>";
+    }
+    echo '</select>';
+}
+
+// Generate <input type='number'>
+function html_number($key, $value = '', $min = '', $max = '', $step = '', $attr = '') {
+    $value = encode($value);
+    echo "<input type='number' id='$key' name='$key' value='$value' min='$min' max='$max' step='$step' $attr>";
 }
 
 // Generate <textarea>
@@ -156,20 +170,6 @@ function html_radios($key, $items, $br = false) {
         }
     }
     echo '</div>';
-}
-
-// Generate <select>
-function html_select($key, $items, $default = '- Select One -', $attr = '') {
-    $value = encode($GLOBALS[$key] ?? '');
-    echo "<select id='$key' name='$key' $attr>";
-    if ($default !== null) {
-        echo "<option value=''>$default</option>";
-    }
-    foreach ($items as $id => $text) {
-        $state = $id == $value ? 'selected' : '';
-        echo "<option value='$id' $state>$text</option>";
-    }
-    echo '</select>';
 }
 
 // Generate <input type='file'>

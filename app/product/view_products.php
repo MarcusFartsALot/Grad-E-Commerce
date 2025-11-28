@@ -101,6 +101,7 @@ if (isset($_POST['add_to_cart'])) {
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css">
     <link rel="stylesheet" href="<?= BASE_URL ?>css/product.css">
+    <link rel="stylesheet" href="<?= BASE_URL ?>css/search.css">
 </head>
 
 <body>
@@ -111,44 +112,40 @@ if (isset($_POST['add_to_cart'])) {
         </div>
 
         <!-- SEARCH + CATEGORY + PRICE -->
-        <div class="search-bar">
-            <input type="text" id="search-input" placeholder="Search products..." value="<?= htmlspecialchars($search_query) ?>">
-            <select id="category-select">
-                <option value="all">All Categories</option>
-                <?php foreach ($categories as $cat): ?>
-                    <option value="<?= htmlspecialchars($cat) ?>" <?= $cat === $selected_category ? 'selected' : '' ?>>
-                        <?= htmlspecialchars($cat) ?>
-                    </option>
-                <?php endforeach; ?>
-            </select>
-            <input type="number" id="min-price" placeholder="Min Price" value="<?= htmlspecialchars($min_price) ?>" min="0">
-            <input type="number" id="max-price" placeholder="Max Price" value="<?= htmlspecialchars($max_price) ?>" min="0">
-            <button id="search-btn">Search</button>
-        </div>
+        <form class="search-bar" method="GET" action="">
+            <?= html_search('search', $search_query ?? '', "placeholder='Search products...' id='search-input'") ?>
+            <?= html_select( 'category', array_combine($categories, $categories), 'All', "id='category-select'", $selected_category ?? '') ?>
+            <?= html_number('min_price', $min_price ?? '', 0, '', 1, "placeholder='Min Price' id='min-price'") ?>
+            <?= html_number('max_price', $max_price ?? '', 0, '', 1, "placeholder='Max Price' id='max-price'") ?>
+            <button type="submit">Search</button>
+        </form>
 
         <div class="box-container">
             <?php
 
             if ($select_products->rowCount() > 0) {
                 while ($fetch_product = $select_products->fetch(PDO::FETCH_ASSOC)) {
-            ?>
-                    <a style="text-decoration: none;" href="productDESC.php?product_id=<?= htmlspecialchars($fetch_product['product_id']); ?> ">
+                    ?>
+                    <a style="text-decoration: none;"
+                        href="productDESC.php?product_id=<?= htmlspecialchars($fetch_product['product_id']); ?> ">
                         <form action="" method="POST" class="box">
                             <div class="image-container">
-                                <img src="http://localhost/PHPASS/app/product/prod/images/<?= htmlspecialchars($fetch_product['product_image']); ?>" class="image" alt="">
+                                <img src="<?= BASE_URL ?>images/products/<?= htmlspecialchars($fetch_product['product_image']); ?>"
+                                    class="image" alt="">
                             </div>
                             <div class="product-info">
                                 <h3 class="name"><?= htmlspecialchars($fetch_product['name']); ?></h3>
-                                </div>
+                            </div>
                             <div class="price-container">
                                 <p class="price">RM <?= htmlspecialchars($fetch_product['price']); ?></p>
-                                <input type="hidden" name="product_id" value="<?= htmlspecialchars($fetch_product['product_id']); ?>">
+                                <input type="hidden" name="product_id"
+                                    value="<?= htmlspecialchars($fetch_product['product_id']); ?>">
                                 <input type="hidden" name="qty" value="1">
                             </div>
                             <input type="submit" name="add_to_cart" value="ADD TO CART" class="cart-btn">
                         </form>
                     </a>
-            <?php
+                    <?php
                 }
             } else {
                 echo '<p class="empty">No products found!</p>';
