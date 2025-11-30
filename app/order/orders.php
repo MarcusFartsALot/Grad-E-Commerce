@@ -1,3 +1,8 @@
+<?php
+include '../header.php';
+auth("customer", "admin");
+
+?>
 <!DOCTYPE html>
 <html lang="en">
 
@@ -8,12 +13,11 @@
    <title>My Orders</title>
 
    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css">
-   <link rel="stylesheet" href="http://localhost/PHPASS/app/css/order.css">
+   <link rel="stylesheet" href="<?= BASE_URL ?>css/order.css">
 </head>
 
 <body>
 
-   <?php include '../header.php'; ?>
 
    <section class="orders">
 
@@ -53,7 +57,8 @@
                            ?>
                            <div class="product-item">
                               <div class="image-container">
-                                 <img src="<?= BASE_URL ?>product/prod/images/<?= htmlspecialchars($item['image']); ?>" class="image" alt="">
+                                 <img src="<?= BASE_URL ?>images/products/<?= htmlspecialchars($item['image']); ?>"
+                                    class="image" alt="">
                               </div>
                               <h3 class="name"><?= htmlspecialchars($item['name']); ?></h3>
                               <p class="price">
@@ -65,7 +70,7 @@
                      </div>
 
                      <p class="total">
-                        <strong>Total:</strong> $<?= number_format($fetch_order['total_amount'], 2); ?>
+                        <strong>Total:</strong> RM <?= number_format($fetch_order['total_amount'], 2); ?>
                      </p>
                   </a>
 

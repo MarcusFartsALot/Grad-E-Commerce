@@ -5,14 +5,16 @@ require_once '../lib/SimplePager.php';
 
 $page = req('page', 1);
 // Updated query to match new table and columns
-$query = "SELECT a.action_id, u.username AS admin_name, 
-                 a.action_type, a.description, a.created_at
-          FROM admin_actions a
-          LEFT JOIN users u ON a.user_id = u.user_id
-          ORDER BY a.created_at DESC";
+$query = "SELECT ua.action_id, u.username AS admin_name,
+                 ua.action_type, ua.description,ua.created_at
+        FROM user_actions ua
+        LEFT JOIN users u ON ua.user_id = u.user_id
+        WHERE u.role = 'admin'
+        ORDER BY ua.created_at DESC
+";
 
 
-$pager = new SimplePager($query,null, '10', $page);
+$pager = new SimplePager($query, null, '10', $page);
 $paginatedRecords = $pager->result;
 ?>
 <!DOCTYPE html>
@@ -31,9 +33,9 @@ $paginatedRecords = $pager->result;
     <section class="home-section">
         <h3>Action List</h3>
         <p class="pager-info">
-                <?= $pager->count ?> of <?= $pager->item_count ?> product(s) |
-                Page <?= $pager->page ?> of <?= $pager->page_count ?>
-            </p>
+            <?= $pager->count ?> of <?= $pager->item_count ?> product(s) |
+            Page <?= $pager->page ?> of <?= $pager->page_count ?>
+        </p>
         <table>
             <thead>
                 <tr>
@@ -49,7 +51,7 @@ $paginatedRecords = $pager->result;
                 <?php $index = 1 + ($pager->page - 1) * $pager->limit;
                 foreach ($paginatedRecords as $record): ?>
                     <tr>
-                    <td><?= $index++ ?>.</td>
+                        <td><?= $index++ ?>.</td>
                         <td><?= htmlspecialchars($record['action_id']); ?></td>
                         <td><?= htmlspecialchars($record['admin_name']); ?></td>
                         <td><?= htmlspecialchars($record['description']); ?></td>

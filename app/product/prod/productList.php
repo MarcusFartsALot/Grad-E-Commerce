@@ -83,9 +83,8 @@ if (isset($_POST['delete'])) {
          // Delete image records from database
          $conn->prepare("DELETE FROM product_images WHERE product_id = ?")->execute([$id]);
 
-         // Log delete action
-         $log_action = $conn->prepare("INSERT INTO `admin_actions` (user_id, action_type, description) VALUES (?, 'delete', ?)");
-         $log_action->execute([$admin_id, 'Deleted product ID: ' . $id]);
+         log_user_action($conn, $admin_id, 'delete', 'Deleted product ID: ' . $product_id);
+
 
          // Delete product
          $delete_product = $conn->prepare("DELETE FROM `products` WHERE product_id = ?");

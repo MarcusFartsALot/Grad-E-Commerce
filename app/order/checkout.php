@@ -1,8 +1,7 @@
 <?php
 include_once '../_base.php';
 
-auth("customer","admin");
-
+auth("customer", "admin");
 
 if (is_post() && isset($_POST['place_order'])) {
     $name = filter_var($_POST['name'], FILTER_SANITIZE_STRING);
@@ -47,6 +46,7 @@ if (is_post() && isset($_POST['place_order'])) {
                     $get_price = $conn->prepare("SELECT price FROM products WHERE product_id = ?");
                     $get_price->execute([$item['product_id']]);
                     $price = $get_price->fetchColumn();
+
                     $subtotal = $price * $item['quantity'];
                     $total += $subtotal;
 
@@ -60,6 +60,10 @@ if (is_post() && isset($_POST['place_order'])) {
                 // Empty the cart
                 $delete_cart_items = $conn->prepare("DELETE FROM cart_items WHERE cart_id = ?");
                 $delete_cart_items->execute([$cart_id]);
+
+                // --- Log action into user_actions ---              
+                log_user_action($conn, $user_id, "Place Order", "User placed an order");
+
 
                 redirect(BASE_URL . "order/orders.php");
                 exit;
@@ -219,7 +223,7 @@ if (is_post() && isset($_POST['place_order'])) {
                             $grand_total += $subtotal;
                             ?>
                             <div class="flex">
-                                <img src="<?= BASE_URL ?>product/prod/images/<?= $item['product_image']; ?>" class="image" alt="">
+                                <img src="<?= BASE_URL ?>images/products/<?= $item['product_image']; ?>" class="image" alt="">
                                 <div>
                                     <h3 class="name"><?= $item['name']; ?></h3>
                                     <p class="price">$<?= number_format($item['price'], 2); ?> x <?= $item['quantity']; ?></p>

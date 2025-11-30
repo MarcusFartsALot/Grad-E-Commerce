@@ -89,105 +89,111 @@ if (empty($images)) {
 
 <body>
 
-<div class="gallery-wrapper">
-    <div class="IMG">
-        <!-- MAIN IMAGE -->
-        <div class="main-img-box">
-            <span class="arrow left-arrow" onclick="prevImg()">❮</span>
-            <img id="mainImage" src="<?= BASE_URL ?>images/products<?= $images[0]['file_name'] ?>">
-            <span class="arrow right-arrow" onclick="nextImg()">❯</span>
-        </div>
-
-        <!-- THUMBNAILS -->
-        <div class="thumbnail-list">
-            <?php foreach ($images as $i => $img): ?>
-                <img src="<?= BASE_URL ?>images/products<?= $img['file_name'] ?>"
-                     class="thumb <?= $i == 0 ? 'active' : '' ?>"
-                     onclick="showImg(<?= $i ?>)">
-            <?php endforeach; ?>
-        </div>
-    </div>
-
-    <div class="product-info">
-        <h2><?= htmlspecialchars($product['name']); ?></h2>
-        <p><strong>Category:</strong> <?= htmlspecialchars($product['category']); ?></p>
-        <p><strong>Description:</strong> <?= htmlspecialchars($product['description']); ?></p>
-        <p><strong>Price:</strong> RM <?= htmlspecialchars(number_format($product['price'], 2)); ?></p>
-        <p><strong>Stock:</strong> <?= htmlspecialchars($product['stock']); ?></p>
-
-        <!-- Add to Cart Form -->
-        <form method="POST" class="cart-form">
-            <input type="hidden" name="product_id" value="<?= $product['product_id']; ?>">
-
-            <label><strong>Quantity:</strong></label>
-            <div class="qty-box">
-                <button type="button" class="qty-btn" onclick="decreaseQty()">-</button>
-                <input type="number" name="qty" id="qtyInput" value="1" min="1" max="<?= $product['stock']; ?>">
-                <button type="button" class="qty-btn" onclick="increaseQty()">+</button>
+    <div class="gallery-wrapper">
+        <div class="IMG">
+            <!-- MAIN IMAGE -->
+            <div class="main-img-box">
+                <span class="arrow left-arrow" onclick="prevImg()">❮</span>
+                <img id="mainImage" src="<?= BASE_URL ?>images/products/<?= $images[0]['file_name'] ?>">
+                <span class="arrow right-arrow" onclick="nextImg()">❯</span>
             </div>
 
-            <button type="submit" name="add_to_cart" class="add-cart-btn">Add to Cart</button>
-        </form>
+            <!-- THUMBNAILS -->
+            <div class="thumbnail-list">
+                <?php foreach ($images as $i => $img): ?>
+                    <img src="<?= BASE_URL ?>images/products/<?= $img['file_name'] ?>"
+                        class="thumb <?= $i == 0 ? 'active' : '' ?>" onclick="showImg(<?= $i ?>)">
+                <?php endforeach; ?>
+            </div>
+        </div>
 
-        <!-- Back Button -->
-        <a href="<?= BASE_URL ?>product/view_products.php"class="back-btn">← Back</a>
+        <div class="product-info">
+            <div style="display : flex; justify-content: space-between; margin-bottom: 10px;">
+                <h2><?= htmlspecialchars($product['name']); ?></h2>
+                <!-- Wishlist Button -->
+                <button type="button" class="wishlist-btn">
+                    <i class="fa-regular fa-heart heart" onclick="toggleWishlist(this)"></i>
+                </button>
+            </div>
+            <p><strong>Category:</strong> <?= htmlspecialchars($product['category']); ?></p>
+            <p><strong>Description:</strong> <?= htmlspecialchars($product['description']); ?></p>
+            <p><strong>Price:</strong> RM <?= htmlspecialchars(number_format($product['price'], 2)); ?></p>
+            <p><strong>Stock:</strong> <?= htmlspecialchars($product['stock']); ?></p>
 
-        <!-- Wishlist Button -->
-        <button type="button" class="wishlist-btn">
-            <i class="fa-regular fa-heart heart" onclick="toggleWishlist(this)"></i>
-        </button>
+            <!-- Add to Cart Form -->
+            <form method="POST" class="cart-form">
+                <input type="hidden" name="product_id" value="<?= $product['product_id']; ?>">
+
+                <!-- <label><strong>Quantity:</strong></label> -->
+                <div>
+                    <div class="qty-box">
+                        <button type="button" class="qty-btn" onclick="decreaseQty()">-</button>
+                        <input type="number" name="qty" id="qtyInput" value="1" min="1" max="<?= $product['stock']; ?>">
+                        <button type="button" class="qty-btn" onclick="increaseQty()">+</button>
+                    </div>
+                </div>
+
+                <div>
+                    <button type="submit" name="add_to_cart" class="add-cart-btn">Add to Cart</button>
+                </div>
+            </form>
+
+            <!-- Back Button -->
+            <a href="<?= BASE_URL ?>product/view_products.php" class="back-btn">← Back</a>
+
+        </div>
     </div>
-</div>
 
-<script>
-    let images = [
-        <?php foreach ($images as $img): ?> "<?= BASE_URL ?>images/products<?= $img['file_name'] ?>",
-        <?php endforeach; ?>
-    ];
+    <script>
+        let images = [
+            <?php foreach ($images as $img): ?> "<?= BASE_URL ?>images/products/<?= $img['file_name'] ?>",
+            <?php endforeach; ?>
+        ];
 
-    let current = 0;
+        let current = 0;
 
-    function showImg(i) {
-        current = i;
-        document.getElementById("mainImage").src = images[i];
-        updateActive();
-    }
+        function showImg(i) {
+            current = i;
+            document.getElementById("mainImage").src = images[i];
+            updateActive();
+        }
 
-    function prevImg() {
-        current = (current > 0) ? current - 1 : images.length - 1;
-        document.getElementById("mainImage").src = images[current];
-        updateActive();
-    }
+        function prevImg() {
+            current = (current > 0) ? current - 1 : images.length - 1;
+            document.getElementById("mainImage").src = images[current];
+            updateActive();
+        }
 
-    function nextImg() {
-        current = (current < images.length - 1) ? current + 1 : 0;
-        document.getElementById("mainImage").src = images[current];
-        updateActive();
-    }
+        function nextImg() {
+            current = (current < images.length - 1) ? current + 1 : 0;
+            document.getElementById("mainImage").src = images[current];
+            updateActive();
+        }
 
-    function updateActive() {
-        let thumbs = document.querySelectorAll(".thumb");
-        thumbs.forEach(t => t.classList.remove("active"));
-        thumbs[current].classList.add("active");
-    }
+        function updateActive() {
+            let thumbs = document.querySelectorAll(".thumb");
+            thumbs.forEach(t => t.classList.remove("active"));
+            thumbs[current].classList.add("active");
+        }
 
-    function increaseQty() {
-        let input = document.getElementById("qtyInput");
-        let max = parseInt(input.max);
-        if (input.value < max) input.value = parseInt(input.value) + 1;
-    }
+        function increaseQty() {
+            let input = document.getElementById("qtyInput");
+            let max = parseInt(input.max);
+            if (input.value < max) input.value = parseInt(input.value) + 1;
+        }
 
-    function decreaseQty() {
-        let input = document.getElementById("qtyInput");
-        if (input.value > 1) input.value = parseInt(input.value) - 1;
-    }
+        function decreaseQty() {
+            let input = document.getElementById("qtyInput");
+            if (input.value > 1) input.value = parseInt(input.value) - 1;
+        }
 
-    function toggleWishlist(el) {
-        el.classList.toggle('fa-regular');
-        el.classList.toggle('fa-solid');
-        el.classList.toggle('active');
-    }
-</script>
+        function toggleWishlist(el) {
+            el.classList.toggle('fa-regular');
+            el.classList.toggle('fa-solid');
+            el.classList.toggle('active');
+        }
+    </script>
 
 </body>
+
 </html>

@@ -27,9 +27,9 @@ if (isset($_POST['delete_item'])) {
       // Delete from cart_items table
       $delete_item = $conn->prepare("DELETE FROM cart_items WHERE cart_item_id = ? AND cart_id = ?");
       $delete_item->execute([$cart_item_id, $cart_id]);
-         temp('info', 'Cart item deleted!');
+      temp('info', 'Cart item deleted!');
    } else {
-         temp('info', 'Cart item already deleted or not found!');
+      temp('info', 'Cart item already deleted or not found!');
    }
 }
 
@@ -112,12 +112,11 @@ if (isset($_SESSION['user_id'])) {
    <title>Shopping Cart</title>
 
    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css">
-   <link rel="stylesheet" href="http://localhost/PHPASS/app/css/shoppingcart.css">
+   <link rel="stylesheet" href="<?= BASE_URL ?>css/shoppingcart.css">
 
 </head>
-<?php
-include '../header.php';
-?>
+<?php include '../header.php'; ?>
+
 <body>
    <section>
       <?php
@@ -187,8 +186,8 @@ include '../header.php';
                      <input type="hidden" name="cart_item_id" value="<?= htmlspecialchars($cart_item_id); ?>">
 
                      <div class="product-image">
-                        <img src="<?= BASE_URL ?>product/prod/images/<?= htmlspecialchars($product_image); ?>"
-                              alt="<?= htmlspecialchars($product_name); ?>">
+                        <img src="<?= BASE_URL ?>images/products/<?= htmlspecialchars($product_image); ?>"
+                           alt="<?= htmlspecialchars($product_name); ?>">
                      </div>
 
 
@@ -221,9 +220,10 @@ include '../header.php';
                <p class="empty">Your cart is empty!</p>
             <?php endif; ?>
 
-            <a href="<?= BASE_URL ?>product/view_products.php">
+            <a href="<?= BASE_URL ?>product/view_products.php" class="continue-shopping">
                <i class="fa-solid fa-arrow-left"></i> Continue Shopping
             </a>
+         </div>
 
          <!-- Right side: Order Summary -->
          <?php if (count($cart_items) > 0): ?>

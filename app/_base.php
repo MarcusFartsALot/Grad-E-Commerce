@@ -91,7 +91,8 @@ function redirect($url = null)
 // ============================================================================
 
 // Encode HTML special characters
-function encode($value) {
+function encode($value)
+{
     return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
@@ -102,7 +103,8 @@ function test_input($data)
 }
 
 // Validate email
-function is_email($email) {
+function is_email($email)
+{
     return filter_var($email, FILTER_VALIDATE_EMAIL) !== false;
 }
 
@@ -114,19 +116,22 @@ function html_text($key, $attr = '', $value = '')
 }
 
 // Generate <input type='password'>
-function html_password($key, $attr = '') {
+function html_password($key, $attr = '')
+{
     echo "<input type='password' id='$key' name='$key' value='' $attr>";
 }
 
 
 // Generate <input type='search'>
-function html_search($key, $value = '', $attr = '') {
+function html_search($key, $value = '', $attr = '')
+{
     $value = encode($value);
     echo "<input type='search' id='$key' name='$key' value='$value' $attr>";
 }
 
 // Generate <select>
-function html_select($key, $items, $default = '- Select One -', $attr = '', $selected_value = '') {
+function html_select($key, $items, $default = '- Select One -', $attr = '', $selected_value = '')
+{
     $selected_value = encode($selected_value);
     echo "<select id='$key' name='$key' $attr>";
     if ($default !== null) {
@@ -140,26 +145,30 @@ function html_select($key, $items, $default = '- Select One -', $attr = '', $sel
 }
 
 // Generate <input type='number'>
-function html_number($key, $value = '', $min = '', $max = '', $step = '', $attr = '') {
+function html_number($key, $value = '', $min = '', $max = '', $step = '', $attr = '')
+{
     $value = encode($value);
     echo "<input type='number' id='$key' name='$key' value='$value' min='$min' max='$max' step='$step' $attr>";
 }
 
 // Generate <textarea>
-function html_textarea($key, $attr = '') {
+function html_textarea($key, $attr = '')
+{
     $value = encode($GLOBALS[$key] ?? '');
     echo "<textarea id='$key' name='$key' $attr>$value</textarea>";
 }
 
 // Generate SINGLE <input type='checkbox'>
-function html_checkbox($key, $label = '', $attr = '') {
+function html_checkbox($key, $label = '', $attr = '')
+{
     $value = encode($GLOBALS[$key] ?? '');
     $status = $value == 1 ? 'checked' : '';
     echo "<label><input type='checkbox' id='$key' name='$key' value='1' $status $attr>$label</label>";
 }
 
 // Generate <input type='radio'> list
-function html_radios($key, $items, $br = false) {
+function html_radios($key, $items, $br = false)
+{
     $value = encode($GLOBALS[$key] ?? '');
     echo '<div>';
     foreach ($items as $id => $text) {
@@ -173,16 +182,18 @@ function html_radios($key, $items, $br = false) {
 }
 
 // Generate <input type='file'>
-function html_file($key, $accept = '', $attr = '') {
+function html_file($key, $accept = '', $attr = '')
+{
     echo "<input type='file' id='$key' name='$key' accept='$accept' $attr>";
 }
 
 // Generate table headers <th>
-function table_headers($fields, $sort, $dir, $href = '') {
+function table_headers($fields, $sort, $dir, $href = '')
+{
     foreach ($fields as $k => $v) {
         $d = 'asc'; // Default direction
         $c = '';    // Default class
-        
+
         if ($k == $sort) {
             $d = $dir == 'asc' ? 'desc' : 'asc';
             $c = $dir;
@@ -309,4 +320,19 @@ $gcategory = [
     "Dolls" => "Dolls",
     "Hats" => "Hats",
 ];
+
+function log_user_action(PDO $conn, int $user_id, string $action_type, string $description): bool {
+    try {
+        $stmt = $conn->prepare("
+            INSERT INTO user_actions (user_id, action_type, description) 
+            VALUES (?, ?, ?)
+        ");
+        return $stmt->execute([$user_id, $action_type, $description]);
+    } catch (PDOException $e) {
+        // Optional: log error somewhere
+        error_log("Failed to log action: " . $e->getMessage());
+        return false;
+    }
+}
+
 
