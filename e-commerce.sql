@@ -3,9 +3,9 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 01, 2025 at 06:03 AM
+-- Generation Time: Dec 01, 2025 at 02:26 PM
 -- Server version: 10.4.32-MariaDB
--- PHP Version: 8.2.12
+-- PHP Version: 8.0.30
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -107,7 +107,8 @@ INSERT INTO `orders` (`order_id`, `user_id`, `address`, `order_date`, `total_amo
 (18, 1, NULL, '2025-11-30 22:40:49', 200.00, 'pending'),
 (19, 1, NULL, '2025-11-30 22:42:58', 200.00, 'pending'),
 (20, 3, NULL, '2025-11-30 22:57:35', 100.00, 'pending'),
-(21, 5, NULL, '2025-12-01 12:37:52', 100.00, 'pending');
+(21, 5, NULL, '2025-12-01 12:37:52', 100.00, 'completed'),
+(22, 1, NULL, '2025-12-01 21:08:15', 800.00, 'pending');
 
 -- --------------------------------------------------------
 
@@ -133,7 +134,11 @@ INSERT INTO `order_items` (`order_item_id`, `order_id`, `product_id`, `quantity`
 (20, 18, 15, 1, 200.00),
 (21, 19, 15, 1, 200.00),
 (22, 20, 14, 1, 100.00),
-(23, 21, 14, 1, 100.00);
+(23, 21, 14, 1, 100.00),
+(24, 22, 15, 1, 200.00),
+(25, 22, 18, 1, 300.00),
+(26, 22, 12, 1, 100.00),
+(27, 22, 13, 2, 200.00);
 
 -- --------------------------------------------------------
 
@@ -348,7 +353,21 @@ INSERT INTO `user_actions` (`action_id`, `user_id`, `action_type`, `description`
 (70, 1, 'delete', 'Deleted user ID: 4', '2025-12-01 11:56:20'),
 (71, 1, 'delete', 'Deleted user ID: 2', '2025-12-01 11:56:23'),
 (72, 5, 'Place Order', 'User placed an order', '2025-12-01 12:37:52'),
-(73, 1, 'add', 'Added new product ID: 30', '2025-12-01 12:58:05');
+(73, 1, 'add', 'Added new product ID: 30', '2025-12-01 12:58:05'),
+(74, 1, 'Place Order', 'User placed an order', '2025-12-01 21:08:15');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `wishlist`
+--
+
+CREATE TABLE `wishlist` (
+  `id` int(11) NOT NULL,
+  `user_id` int(11) NOT NULL,
+  `product_id` int(11) NOT NULL,
+  `added_at` timestamp NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Indexes for dumped tables
@@ -419,6 +438,13 @@ ALTER TABLE `user_actions`
   ADD KEY `user_actions_ibfk_1` (`user_id`);
 
 --
+-- Indexes for table `wishlist`
+--
+ALTER TABLE `wishlist`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `unique_wishlist` (`user_id`,`product_id`);
+
+--
 -- AUTO_INCREMENT for dumped tables
 --
 
@@ -438,19 +464,19 @@ ALTER TABLE `carts`
 -- AUTO_INCREMENT for table `cart_items`
 --
 ALTER TABLE `cart_items`
-  MODIFY `cart_item_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=40;
+  MODIFY `cart_item_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=46;
 
 --
 -- AUTO_INCREMENT for table `orders`
 --
 ALTER TABLE `orders`
-  MODIFY `order_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=22;
+  MODIFY `order_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=23;
 
 --
 -- AUTO_INCREMENT for table `order_items`
 --
 ALTER TABLE `order_items`
-  MODIFY `order_item_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=24;
+  MODIFY `order_item_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=28;
 
 --
 -- AUTO_INCREMENT for table `products`
@@ -474,7 +500,13 @@ ALTER TABLE `users`
 -- AUTO_INCREMENT for table `user_actions`
 --
 ALTER TABLE `user_actions`
-  MODIFY `action_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=74;
+  MODIFY `action_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=75;
+
+--
+-- AUTO_INCREMENT for table `wishlist`
+--
+ALTER TABLE `wishlist`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- Constraints for dumped tables

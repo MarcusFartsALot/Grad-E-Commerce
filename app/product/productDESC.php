@@ -50,14 +50,33 @@ if (isset($_POST['add_to_cart'])) {
             $insert_item = $conn->prepare("INSERT INTO cart_items (cart_id, product_id, quantity) VALUES (?, ?, ?)");
             $insert_item->execute([$cart_id, $product_id, $qty]);
             $success_msg[] = 'Added to cart!';
-
         }
     }
 }
 
-// Example: product id
+// --- Wishlist Handling ---
+$user_id = $_SESSION['user_id'] ?? null;
 $product_id = req('product_id');
 
+// Handle AJAX wishlist request
+if (isset($_POST['wishlist_action']) && $user_id) {
+    $action = $_POST['wishlist_action']; // 'add' or 'remove'
+
+    if ($action === 'add') {
+        $check = $conn->prepare("SELECT * FROM wishlist WHERE user_id = ? AND product_id = ?");
+        $check->execute([$user_id, $product_id]);
+        if ($check->rowCount() == 0) {
+            $insert = $conn->prepare("INSERT INTO wishlist (user_id, product_id) VALUES (?, ?)");
+            $insert->execute([$user_id, $product_id]);
+        }
+    } elseif ($action === 'remove') {
+        $delete = $conn->prepare("DELETE FROM wishlist WHERE user_id = ? AND product_id = ?");
+        $delete->execute([$user_id, $product_id]);
+    }
+    exit; // respond to AJAX without rendering page
+}
+
+// Fetch product and images
 $product = $conn->prepare("SELECT * FROM products WHERE product_id = ?");
 $product->execute([$product_id]);
 $product = $product->fetch();
@@ -73,6 +92,15 @@ if (empty($images)) {
         ['file_name' => 'no_image.png']
     ];
 }
+
+
+// Check if this product is already in user's wishlist
+$in_wishlist = false;
+if ($user_id) {
+    $check_wl = $conn->prepare("SELECT * FROM wishlist WHERE user_id = ? AND product_id = ?");
+    $check_wl->execute([$user_id, $product_id]);
+    $in_wishlist = $check_wl->rowCount() > 0;
+}
 ?>
 
 <!DOCTYPE html>
@@ -85,42 +113,43 @@ if (empty($images)) {
     <title>Product Description</title>
     <link rel="stylesheet" href="<?= BASE_URL ?>css/prodDESC.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/2.1.2/sweetalert.min.js"></script>
 </head>
 
 <body>
 
-    <div class="gallery-wrapper">
-        <div class="IMG">
-            <!-- MAIN IMAGE -->
-            <div class="main-img-box">
-                <span class="arrow left-arrow" onclick="prevImg()">❮</span>
-                <img id="mainImage" src="<?= BASE_URL ?>images/products/<?= $images[0]['file_name'] ?>">
-                <span class="arrow right-arrow" onclick="nextImg()">❯</span>
-            </div>
+<div class="gallery-wrapper">
+    <div class="IMG">
+        <!-- MAIN IMAGE -->
+        <div class="main-img-box">
+            <span class="arrow left-arrow" onclick="prevImg()">❮</span>
+            <img id="mainImage" src="<?= BASE_URL ?>images/products/<?= $images[0]['file_name'] ?>">
+            <span class="arrow right-arrow" onclick="nextImg()">❯</span>
+        </div>
 
-            <!-- THUMBNAILS -->
+        <!-- THUMBNAILS -->
             <div class="thumbnail-list">
                 <?php foreach ($images as $i => $img): ?>
                     <img src="<?= BASE_URL ?>images/products/<?= $img['file_name'] ?>"
                         class="thumb <?= $i == 0 ? 'active' : '' ?>" onclick="showImg(<?= $i ?>)">
                 <?php endforeach; ?>
             </div>
+    </div>
+
+    <div class="product-info">
+        <div style="display : flex; justify-content: space-between; margin-bottom: 10px;">
+            <h2><?= htmlspecialchars($product['name']); ?></h2>
+            <!-- Wishlist Button -->
+            <button type="button" class="wishlist-btn" id="wishlistBtn">
+                <i class="fa-heart <?= $in_wishlist ? 'fa-solid active' : 'fa-regular' ?>"></i>
+            </button>
         </div>
-
-        <div class="product-info">
-            <div style="display : flex; justify-content: space-between; margin-bottom: 10px;">
-                <h2><?= htmlspecialchars($product['name']); ?></h2>
-                <!-- Wishlist Button -->
-                <button type="button" class="wishlist-btn">
-                    <i class="fa-regular fa-heart heart" onclick="toggleWishlist(this)"></i>
-                </button>
-            </div>
-            <p><strong>Category:</strong> <?= htmlspecialchars($product['category']); ?></p>
-            <p><strong>Description:</strong> <?= htmlspecialchars($product['description']); ?></p>
-            <p><strong>Price:</strong> RM <?= htmlspecialchars(number_format($product['price'], 2)); ?></p>
-            <p><strong>Stock:</strong> <?= htmlspecialchars($product['stock']); ?></p>
-
-            <!-- Add to Cart Form -->
+        <p><strong>Category:</strong> <?= htmlspecialchars($product['category']); ?></p>
+        <p><strong>Description:</strong> <?= htmlspecialchars($product['description']); ?></p>
+        <p><strong>Price:</strong> RM <?= htmlspecialchars(number_format($product['price'], 2)); ?></p>
+        <p><strong>Stock:</strong> <?= htmlspecialchars($product['stock']); ?></p>
+               
+        <!-- Add to Cart Form -->
             <form method="POST" class="cart-form">
                 <input type="hidden" name="product_id" value="<?= $product['product_id']; ?>">
 
@@ -138,18 +167,18 @@ if (empty($images)) {
                 </div>
             </form>
 
-            <!-- Back Button -->
+         <!-- Back Button -->
             <a href="<?= BASE_URL ?>product/view_products.php" class="back-btn">← Back</a>
-
-        </div>
+            
     </div>
+</div>
 
-    <script>
+<script>
         let images = [
             <?php foreach ($images as $img): ?> "<?= BASE_URL ?>images/products/<?= $img['file_name'] ?>",
             <?php endforeach; ?>
         ];
-
+        
         let current = 0;
 
         function showImg(i) {
@@ -187,13 +216,31 @@ if (empty($images)) {
             if (input.value > 1) input.value = parseInt(input.value) - 1;
         }
 
-        function toggleWishlist(el) {
-            el.classList.toggle('fa-regular');
-            el.classList.toggle('fa-solid');
-            el.classList.toggle('active');
-        }
-    </script>
+// --- Wishlist Toggle ---
+document.getElementById('wishlistBtn').addEventListener('click', function(){
+    let heart = this.querySelector('i');
+    let action = heart.classList.contains('fa-solid') ? 'remove' : 'add';
 
+    if (!<?= $user_id ? 'true' : 'false' ?>) {
+        swal('Login Required', 'Please log in to use wishlist.', 'warning');
+        return;
+    }
+
+    // AJAX request
+    let xhr = new XMLHttpRequest();
+    xhr.open("POST", "", true);
+    xhr.setRequestHeader("Content-type","application/x-www-form-urlencoded");
+    xhr.onload = function(){
+        if(xhr.status===200){
+            heart.classList.toggle('fa-solid');
+            heart.classList.toggle('fa-regular');
+            heart.classList.toggle('active');
+        }
+    };
+    xhr.send("wishlist_action="+action+"&product_id=<?= $product_id ?>");
+});
+</script>
+<?php include '../footer.php'; ?>
 </body>
 
 </html>

@@ -70,7 +70,7 @@ $total_cart_items = count_cart_items($conn, $user_id);
                                     <h3><?php echo $_SESSION['name']; ?></h3>
                                 </div>
                                 <hr>
-                                <a href="<?= BASE_URL ?>wishlist.php" class="sub-menu-link">
+                                <a href="<?= BASE_URL ?>order/wishlist.php" class="sub-menu-link">
                                     <i class="fa-solid fa-heart"></i>
                                     <p>Wishlist</p>
                                     <span>></span>
