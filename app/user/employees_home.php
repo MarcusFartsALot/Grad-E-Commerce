@@ -30,38 +30,40 @@ $paginatedRecords = $pager->result;
 </head>
 
 <body>
-    <section class="home-section">
-        <h3>Action List</h3>
-        <p class="pager-info">
-            <?= $pager->count ?> of <?= $pager->item_count ?> product(s) |
-            Page <?= $pager->page ?> of <?= $pager->page_count ?>
-        </p>
-        <table>
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Action ID</th>
-                    <th>Admin Name</th>
-                    <th>Description</th>
-                    <th>Action</th>
-                    <th>Action Date</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php $index = 1 + ($pager->page - 1) * $pager->limit;
-                foreach ($paginatedRecords as $record): ?>
+    <section class="side-section">
+        <div class="section">
+            <h3>Action List</h3>
+            <p class="pager-info">
+                <?= $pager->count ?> of <?= $pager->item_count ?> product(s) |
+                Page <?= $pager->page ?> of <?= $pager->page_count ?>
+            </p>
+            <table>
+                <thead>
                     <tr>
-                        <td><?= $index++ ?>.</td>
-                        <td><?= htmlspecialchars($record['action_id']); ?></td>
-                        <td><?= htmlspecialchars($record['admin_name']); ?></td>
-                        <td><?= htmlspecialchars($record['description']); ?></td>
-                        <td><?= htmlspecialchars($record['action_type']); ?></td>
-                        <td><?= htmlspecialchars($record['created_at']); ?></td>
+                        <th>ID</th>
+                        <th>Action ID</th>
+                        <th>Admin Name</th>
+                        <th>Description</th>
+                        <th>Action</th>
+                        <th>Action Date</th>
                     </tr>
-                <?php endforeach; ?>
-            </tbody>
-        </table>
-        <?= $pager->html() ?>
+                </thead>
+                <tbody>
+                    <?php $index = 1 + ($pager->page - 1) * $pager->limit;
+                    foreach ($paginatedRecords as $record): ?>
+                        <tr>
+                            <td><?= $index++ ?>.</td>
+                            <td><?= htmlspecialchars($record['action_id']); ?></td>
+                            <td><?= htmlspecialchars($record['admin_name']); ?></td>
+                            <td><?= htmlspecialchars($record['description']); ?></td>
+                            <td><?= htmlspecialchars($record['action_type']); ?></td>
+                            <td><?= htmlspecialchars($record['created_at']); ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+            <?= $pager->html() ?>
+        </div>
     </section>
 </body>
 

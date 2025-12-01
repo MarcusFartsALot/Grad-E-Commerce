@@ -1,11 +1,7 @@
 <?php
 include '../../user/employees_sidebar.php';
 
-// Ensure only admins can access
-if (!isset($_SESSION['user_id'])) {
-    header("Location: login.php");
-    exit();
-}
+auth("admin");
 
 // --- ADD PRODUCT ---
 if (isset($_POST['add'])) {
@@ -28,7 +24,7 @@ if (isset($_POST['add'])) {
     $main_image = ''; // first image becomes main image
     $saved_images = []; // store all uploaded image names
 
-    $image_folder = __DIR__ . "/images/";  // absolute path to product/prod/images/
+    $image_folder = __DIR__ . "/../../images/products/";  // absolute path to images/products/
     if (!file_exists($image_folder)) {
         mkdir($image_folder, 0777, true);
     }
@@ -37,7 +33,8 @@ if (isset($_POST['add'])) {
         foreach ($_FILES['product_image']['name'] as $i => $img_name) {
             $tmp = $_FILES['product_image']['tmp_name'][$i];
 
-            if ($img_name == "") continue;
+            if ($img_name == "")
+                continue;
 
             $ext = pathinfo($img_name, PATHINFO_EXTENSION);
             $new_name = uniqid('prod_', true) . '.' . $ext;
@@ -75,11 +72,7 @@ if (isset($_POST['add'])) {
             }
 
             // Log action
-            $log_action = $conn->prepare("
-                INSERT INTO admin_actions (user_id, action_type, description) 
-                VALUES (?, 'add', ?)
-            ");
-            $log_action->execute([$admin_id, 'Added new product ID: ' . $product_id]);
+            log_user_action($conn, $admin_id, "add", "Added new product ID: $product_id");
 
             temp('info', "Product '$product_id' added successfully");
             redirect('productList.php');
@@ -98,73 +91,87 @@ if (isset($_POST['add'])) {
     <meta charset="UTF-8">
     <title>Add Product</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css">
-    <link rel="stylesheet" href="../../css/crud_product.css">
+    <link rel="stylesheet" href="<?= BASE_URL ?>css/edit_profile.css">
 </head>
 
 <body>
-    <section class="home-section">
-
+    <section class="side-section">
         <div class="product-container">
-            <form action="" method="POST" enctype="multipart/form-data" class="product_form">
-                <h2>Add Product</h2>
+            <form id="editProfileForm" action="" method="POST" enctype="multipart/form-data" class="admin_form">
+                <div class="profile-header">
+                    <h3>Add Product</h3>
+                    <div>
+                        <a href="productList.php" style="text-decoration:none;">
+                            <button type="button" class="save-trigger" style="background-color:#333;color:#fff;">
+                                Back
+                            </button>
+                        </a>
+                        <button type="submit" name="add" class="save-trigger" value="Add Product">Add</button>
+                    </div>
+                </div>
 
+                <!-- Error Display -->
                 <?php err('fields'); ?>
                 <?php err('db'); ?>
 
-                <div class="input-group">
-                    <span class="icon"><i class="fa-solid fa-box"></i></span>
-                    <input type="text" name="name" placeholder="Enter product name">
+                <div class="form-group">
+                    <label>PRODUCT NAME</label>
+                    <div class="input-group">
+                        <?php html_text('name', "placeholder='Enter product name' required maxlength='100'") ?>
+                    </div>
                 </div>
 
-                <div class="input-group">
-                    <label for="category">Category:</label>
-                    <select name="category" id="category" required>
-                        <?php foreach ($gcategory as $cat_value): ?>
-                            <option value="<?= encode($cat_value); ?>" <?= $cat_value === 'Flowers' ? 'selected' : '' ?>>
-                                <?= encode($cat_value); ?>
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
-
+                <div class="form-group">
+                    <label>CATEGORY</label>
+                    <div class="input-group">
+                        <select name="category" id="category" required>
+                            <?php foreach ($gcategory as $cat_value): ?>
+                                <option value="<?= encode($cat_value); ?>" <?= $cat_value === 'Flowers' ? 'selected' : '' ?>>
+                                    <?= encode($cat_value); ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
                 </div>
 
-                <div class="input-group">
-                    <span class="icon"><i class="fa-solid fa-file-lines"></i></span>
-
-                    <?php html_text('description', 'placeholder="Enter product description (optional)" maxlength="255"'); ?>
+                <div class="form-group">
+                    <label>DESCRIPTION</label>
+                    <div class="input-group">
+                        <?php html_text('description', 'placeholder="Enter product description (optional)" maxlength="255"'); ?>
+                    </div>
                 </div>
 
-                <div class="input-group">
-                    <span class="icon"><i class="fa-solid fa-dollar-sign"></i></span>
-                    <?php html_number('price', 'step="0.01" placeholder="Enter price"') ?>
+                <div class="form-group">
+                    <label>PRICE</label>
+                    <div class="input-group">
+                        <?php html_number('price', 'step="0.01" placeholder="Enter price"') ?>
+                    </div>
                 </div>
 
-                <div class="input-group">
-                    <span class="icon"><i class="fa-solid fa-cubes"></i></span>
-                    <?php html_number('stock', 'min="0" placeholder="Enter stock quantity"') ?>
+                <div class="form-group">
+                    <label>STOCK QUANTITY</label>
+                    <div class="input-group">
+                        <?php html_number('stock', 'min="0" placeholder="Enter stock quantity"') ?>
+                    </div>
                 </div>
 
-                <div class="input-group">
-                    <span class="icon"><i class="fa-solid fa-image"></i></span>
-                    <?php html_file('product_image[]', 'accept="image/*" ', 'multiple') ?>
+                <div class="form-group">
+                    <label>PRODUCT IMAGE</label>
+                    <div class="input-group">
+                        <?php html_file('product_image[]', 'accept="image/*" ', 'multiple') ?>
+                    </div>
                 </div>
 
-                <div class="input-group">
-                    <label>Status:</label>
-                    <select name="status">
-                        <option value="active">Active</option>
-                        <option value="inactive">Inactive</option>
-                    </select>
+                <div class="form-group">
+                    <label>STATUS</label>
+                    <div class="input-group">
+                        <select name="status">
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                        </select>
+                    </div>
                 </div>
-
-                <input type="submit" class="add-btn" name="add" value="Add Product">
             </form>
-
-            <br>
-
-            <a href="productList.php" style="text-decoration: none;color:white">
-                <button class="popup-trigger" style="border-radius: 10px;background-color:black;width:10%">Back</button>
-            </a>
         </div>
     </section>
 

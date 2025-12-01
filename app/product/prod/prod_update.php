@@ -1,11 +1,7 @@
 <?php
 include '../../user/employees_sidebar.php';
 
-// Ensure only admins can access
-if (!isset($_SESSION['user_id'])) {
-    header("Location: login_form.php");
-    exit();
-}
+auth("admin");
 
 $admin_id = $_SESSION['user_id'];
 $product_id = req('pid') ?? null;
@@ -48,7 +44,7 @@ if (isset($_POST['update'])) {
 
     // IMAGE LOGIC START ------------------------------
 
-    $image_folder = __DIR__ . "/images/";  // product/prod/images/
+    $image_folder = __DIR__ . "/images/products/";  // product/prod/images/
 
     if (!file_exists($image_folder)) {
         mkdir($image_folder, 0777, true);
@@ -145,7 +141,6 @@ if (isset($_POST['update'])) {
 
         try {
 
-
             $update_query = $conn->prepare("
                 UPDATE `products` SET 
                     name = ?, 
@@ -198,7 +193,7 @@ if (isset($_POST['update'])) {
 </head>
 
 <body>
-    <section class="home-section">
+    <section class="side-section">
         <div class="product-container">
             <form id="editProfileForm" action="" method="POST" enctype="multipart/form-data" class="admin_form">
                 <div class="profile-header">

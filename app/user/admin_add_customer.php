@@ -1,11 +1,7 @@
 <?php
 include 'employees_sidebar.php';
 
-// Ensure only admins can access
-if (!isset($_SESSION['user_id']) || $_SESSION['user_role'] !== 'admin') {
-   header("Location: login_form.php");
-   exit();
-}
+auth("admin");
 
 // --- ADD USER ---
 if (is_post() && isset($_POST['add'])) {
@@ -48,7 +44,7 @@ if (is_post() && isset($_POST['add'])) {
 
          $user_id = $conn->lastInsertId();
 
-         $log_action = $conn->prepare("INSERT INTO admin_actions (user_id, action_type, description) VALUES (?, 'add', ?)");
+         $log_action = $conn->prepare("INSERT INTO user_actions (user_id, action_type, description) VALUES (?, 'add', ?)");
          $log_action->execute([$admin_id, 'Added new user ID: ' . $user_id]);
 
          temp('info', 'User added successfully!');

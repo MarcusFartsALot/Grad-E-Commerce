@@ -85,7 +85,6 @@ if (isset($_POST['delete'])) {
 
          log_user_action($conn, $admin_id, 'delete', 'Deleted product ID: ' . $product_id);
 
-
          // Delete product
          $delete_product = $conn->prepare("DELETE FROM `products` WHERE product_id = ?");
          $delete_product->execute([$id]);
@@ -131,82 +130,81 @@ $products = $fetch_products->fetchAll(PDO::FETCH_ASSOC);
 </head>
 
 <body>
-   <section class="home-section">
-      
-      <form class="search-bar" method="GET" action="">
-         <?= html_search('name', '', "placeholder='Search by product name'") ?>
-         <?= html_select('category', array_combine($categories, $categories), 'All', "class='category-select'", $selected_category ?? '') ?>
-         <?= html_number('min_price', $min_price ?? '', 0, '', 1, "placeholder='Min Price' id='min-price'") ?>
-         <?= html_number('max_price', $max_price ?? '', 0, '', 1, "placeholder='Max Price' id='max-price'") ?>
-         <button type="submit">Search</button>
-         <a href="add_prod.php" class="popup-trigger">+ Add Product</a>
-      </form>
+   <section class="side-section">
+      <div class="section">
+         <form class="search-bar" method="GET" action="">
+            <?= html_search('name', '', "placeholder='Search by product name'") ?>
+            <?= html_select('category', array_combine($categories, $categories), 'All', "class='category-select'", $selected_category ?? '') ?>
+            <?= html_number('min_price', $min_price ?? '', 0, '', 1, "placeholder='Min Price' id='min-price'") ?>
+            <?= html_number('max_price', $max_price ?? '', 0, '', 1, "placeholder='Max Price' id='max-price'") ?>
+            <button type="submit">Search</button>
+            <a href="add_prod.php" class="popup-trigger">+ Add Product</a>
+         </form>
 
-      <!-- PRODUCT TABLE -->
-      <p class="pager-info">
-         <?= $p->count ?> of <?= $p->item_count ?> product(s) |
-         Page <?= $p->page ?> of <?= $p->page_count ?>
-      </p>
-      <table>
-         <thead>
-            <tr>
-               <th>No.</th>
-               <th>Product ID</th>
-               <th>Image</th>
-               <th>Name</th>
-               <th>Category</th>
-               <th>Description</th>
-               <th>Price</th>
-               <th>Stock</th>
-               <th>Status</th>
-               <th>Created At</th>
-               <th>Update</th>
-               <th>Delete</th>
-            </tr>
-         </thead>
-         <tbody>
-            <?php
-            $index = 1 + ($p->page - 1) * $p->limit;
-            foreach ($product_allData as $product): ?>
+         <!-- PRODUCT TABLE -->
+         <p class="pager-info">
+            <?= $p->count ?> of <?= $p->item_count ?> product(s) |
+            Page <?= $p->page ?> of <?= $p->page_count ?>
+         </p>
+         <table>
+            <thead>
                <tr>
-                  <td><?= $index++ ?>.</td>
-                  <td><?= $product['product_id']; ?></td>
-                  <td>
-                     <div class="image-container">
-                        <?php if (!empty($product['product_image'])): ?>
-                           <img src="<?= BASE_URL ?>images/products/<?= htmlspecialchars($product['product_image']); ?>"
-                              alt="Product Image">
-                        <?php else: ?>
-                           <img src="<?= BASE_URL ?>images/default.png" alt="No Image">
-                        <?php endif; ?>
-                     </div>
-                  </td>
-                  <td><?= htmlspecialchars($product['name']); ?></td>
-                  <td><?= htmlspecialchars($product['category']); ?></td>
-                  <td><?= htmlspecialchars($product['description']); ?></td>
-                  <td>$<?= htmlspecialchars(number_format($product['price'], 2)); ?></td>
-                  <td><?= $product['stock']; ?></td>
-                  <td><?= ucfirst($product['status']); ?></td>
-                  <td><?= $product['created_at']; ?></td>
-                  <td><button data-get="prod_update.php?pid=<?= $product['product_id']; ?>"
-                        class="btn edit">Modify</button></td>
-
-
-                  <td>
-                     <form action="" method="POST">
-                        <input type="hidden" name="product_id" value="<?= $product['product_id']; ?>">
-                        <input type="submit" class="btn delete" name="delete" value="Delete"
-                           onclick="return confirm('Are you sure you want to delete this product?');">
-                     </form>
-                  </td>
+                  <th>No.</th>
+                  <th>Product ID</th>
+                  <th>Image</th>
+                  <th>Name</th>
+                  <th>Category</th>
+                  <th>Description</th>
+                  <th>Price</th>
+                  <th>Stock</th>
+                  <th>Status</th>
+                  <th>Created At</th>
+                  <th>Update</th>
+                  <th>Delete</th>
                </tr>
-            <?php endforeach; ?>
-         </tbody>
-      </table>
-      <?= $p->html("name=$name&category=$category") ?>
+            </thead>
+            <tbody>
+               <?php
+               $index = 1 + ($p->page - 1) * $p->limit;
+               foreach ($product_allData as $product): ?>
+                  <tr>
+                     <td><?= $index++ ?>.</td>
+                     <td><?= $product['product_id']; ?></td>
+                     <td>
+                        <div class="image-container">
+                           <?php if (!empty($product['product_image'])): ?>
+                              <img src="<?= BASE_URL ?>images/products/<?= htmlspecialchars($product['product_image']); ?>"
+                                 alt="Product Image">
+                           <?php else: ?>
+                              <img src="<?= BASE_URL ?>images/default.png" alt="No Image">
+                           <?php endif; ?>
+                        </div>
+                     </td>
+                     <td><?= htmlspecialchars($product['name']); ?></td>
+                     <td><?= htmlspecialchars($product['category']); ?></td>
+                     <td><?= htmlspecialchars($product['description']); ?></td>
+                     <td>$<?= htmlspecialchars(number_format($product['price'], 2)); ?></td>
+                     <td><?= $product['stock']; ?></td>
+                     <td><?= ucfirst($product['status']); ?></td>
+                     <td><?= $product['created_at']; ?></td>
+                     <td><button data-get="prod_update.php?pid=<?= $product['product_id']; ?>"
+                           class="btn edit">Modify</button></td>
+
+
+                     <td>
+                        <form action="" method="POST">
+                           <input type="hidden" name="product_id" value="<?= $product['product_id']; ?>">
+                           <input type="submit" class="btn delete" name="delete" value="Delete"
+                              onclick="return confirm('Are you sure you want to delete this product?');">
+                        </form>
+                     </td>
+                  </tr>
+               <?php endforeach; ?>
+            </tbody>
+         </table>
+         <?= $p->html("name=$name&category=$category") ?>
+      </div>
    </section>
-
-
 
    <?php if (!empty($_err)): ?>
       <script>

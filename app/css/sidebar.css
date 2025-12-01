@@ -254,7 +254,7 @@
   background: none;
 }
 
-.home-section {
+.side-section {
   position: relative;
   min-height: 100vh;
   top: 0;
@@ -264,12 +264,12 @@
   z-index: 2;
 }
 
-.sidebar.open~.home-section {
+.sidebar.open~.side-section {
   left: 250px;
   width: calc(100% - 250px);
 }
 
-.home-section .text {
+.side-section .text {
   display: inline-block;
   color: #11101d;
   font-size: 25px;
