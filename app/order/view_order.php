@@ -78,7 +78,7 @@ if (isset($_POST['cancel'])) {
             <div class="order-products">
                <?php foreach ($items as $item): ?>
                   <div class="product-row">
-                     <img src="<?= BASE_URL ?>images/<?= htmlspecialchars($item['product_image']); ?>" alt="">
+                     <img src="<?= BASE_URL ?>images/products/<?= htmlspecialchars($item['product_image']); ?>" alt="">
                      <div class="product-info">
                         <h3><?= htmlspecialchars($item['product_name']); ?></h3>
                         <p>RM<?= number_format($item['price'], 2); ?> (x<?= $item['quantity']; ?>)</p>
@@ -105,7 +105,8 @@ if (isset($_POST['cancel'])) {
    </section>
 
    <script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/2.1.2/sweetalert.min.js"></script>
-   <?php include '../alert.php'; ?>
+
+   <?php include '../footer.php'; ?>
 
 </body>
 

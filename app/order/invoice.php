@@ -78,7 +78,7 @@ $grand_total = array_sum(array_column($items, 'subtotal'));
                     <td><?= $i++; ?></td>
                     <td><?= htmlspecialchars($item['product_name']); ?></td>
                     <td>
-                        <img src="<?= BASE_URL ?>images/<?= htmlspecialchars($item['product_image']); ?>" class="product-image" alt="<?= htmlspecialchars($item['product_name']); ?>">
+                        <img src="<?= BASE_URL ?>images/products/<?= htmlspecialchars($item['product_image']); ?>" class="product-image" alt="<?= htmlspecialchars($item['product_name']); ?>">
 
                     </td>
                     <td><?= (int)$item['quantity']; ?></td>
