@@ -97,7 +97,7 @@ function redirect($url = null)
 // ============================================================================
 
 // Encode HTML special characters
-{
+function encode($value){
     return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
@@ -108,7 +108,7 @@ function test_input($data)
 }
 
 // Validate email
-{
+function is_email($email){
     return filter_var($email, FILTER_VALIDATE_EMAIL) !== false;
 }
 
@@ -156,15 +156,13 @@ function html_number($key, $value = '', $min = '', $max = '', $step = '', $attr 
 }
 
 // Generate <textarea>
-function html_textarea($key, $attr = '')
-{
+function html_textarea($key, $attr = ''){
     $value = encode($GLOBALS[$key] ?? '');
     echo "<textarea id='$key' name='$key' $attr>$value</textarea>";
 }
 
 // Generate SINGLE <input type='checkbox'>
-function html_checkbox($key, $label = '', $attr = '')
-{
+function html_checkbox($key, $label = '', $attr = ''){
     $value = encode($GLOBALS[$key] ?? '');
     $status = $value == 1 ? 'checked' : '';
     echo "<label><input type='checkbox' id='$key' name='$key' value='1' $status $attr>$label</label>";
