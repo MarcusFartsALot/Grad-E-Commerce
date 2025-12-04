@@ -120,18 +120,21 @@ function html_text($key, $attr = '', $value = '')
 }
 
 // Generate <input type='password'>
+function html_password($key, $attr = '') 
 {
     echo "<input type='password' id='$key' name='$key' value='' $attr>";
 }
 
 
 // Generate <input type='search'>
+function html_search($key, $value = '', $attr = '')
 {
     $value = encode($value);
     echo "<input type='search' id='$key' name='$key' value='$value' $attr>";
 }
 
 // Generate <select>
+function html_select($key, $items, $default = '- Select One -', $attr = '', $selected_value = '') 
 {
     $selected_value = encode($selected_value);
     echo "<select id='$key' name='$key' $attr>";
@@ -146,18 +149,21 @@ function html_text($key, $attr = '', $value = '')
 }
 
 // Generate <input type='number'>
+function html_number($key, $value = '', $min = '', $max = '', $step = '', $attr = '') 
 {
     $value = encode($value);
     echo "<input type='number' id='$key' name='$key' value='$value' min='$min' max='$max' step='$step' $attr>";
 }
 
 // Generate <textarea>
+function html_textarea($key, $attr = '')
 {
     $value = encode($GLOBALS[$key] ?? '');
     echo "<textarea id='$key' name='$key' $attr>$value</textarea>";
 }
 
 // Generate SINGLE <input type='checkbox'>
+function html_checkbox($key, $label = '', $attr = '')
 {
     $value = encode($GLOBALS[$key] ?? '');
     $status = $value == 1 ? 'checked' : '';
@@ -165,6 +171,7 @@ function html_text($key, $attr = '', $value = '')
 }
 
 // Generate <input type='radio'> list
+function html_radios($key, $items, $br = false)
 {
     $value = encode($GLOBALS[$key] ?? '');
     echo '<div>';
@@ -179,11 +186,13 @@ function html_text($key, $attr = '', $value = '')
 }
 
 // Generate <input type='file'>
+function html_file($key, $accept = '', $attr = '')
 {
     echo "<input type='file' id='$key' name='$key' accept='$accept' $attr>";
 }
 
 // Generate table headers <th>
+function table_headers($fields, $sort, $dir, $href = '')
 {
     foreach ($fields as $k => $v) {
         $d = 'asc'; // Default direction
