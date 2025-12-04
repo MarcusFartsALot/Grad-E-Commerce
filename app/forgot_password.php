@@ -1,10 +1,13 @@
 <?php
 include '_base.php';
+
+
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
-require 'PHPMailer/src/Exception.php';
-require 'PHPMailer/src/PHPMailer.php';
-require 'PHPMailer/src/SMTP.php';
+require_once 'PHPMailer/src/Exception.php';
+require_once 'PHPMailer/src/PHPMailer.php';
+require_once 'PHPMailer/src/SMTP.php';
+
 
 $message = '';
 
@@ -20,24 +23,28 @@ if (is_post() && isset($_POST['send_reset'])) {
             ->execute([$token, $user['user_id']]);
 
         // send email
-        $mail = new PHPMailer(true);
-        $mail->isSMTP();
-        $mail->Host = 'smtp.gmail.com';
-        $mail->SMTPAuth = true;
-        $mail->Username = 'alextanchunhao@gmail.com';
-        $mail->Password = 'henahtmkovhjjgrf';
-        $mail->SMTPSecure = 'tls';
-        $mail->Port = 587;
+        global $EMAIL_CONFIG;
 
-        $mail->setFrom('alextanchunhao@gmail.com', 'Reset Password');
-        $mail->addAddress($gmail);
+$mail = new PHPMailer(true);
+$mail->isSMTP();
+$mail->Host = $EMAIL_CONFIG['smtp_host'];
+$mail->SMTPAuth = true;
+$mail->Username = $EMAIL_CONFIG['smtp_user'];
+$mail->Password = $EMAIL_CONFIG['smtp_pass'];
+$mail->SMTPSecure = 'tls';
+$mail->Port = $EMAIL_CONFIG['smtp_port'];
 
-        $reset_link = "http://localhost/PHPASS/app/reset_password.php?token=" . $token;
-        $mail->isHTML(true);
-        $mail->Subject = "Reset Password";
-        $mail->Body = "Click to reset your password: <a href='$reset_link'>$reset_link</a>";
+$mail->setFrom($EMAIL_CONFIG['smtp_user'], 'Reset Password');
+$mail->addAddress($gmail);
 
-        $mail->send();
+$reset_link = $EMAIL_CONFIG['base_url'] . "reset_password.php?token=" . $token;
+
+$mail->isHTML(true);
+$mail->Subject = "Reset Password";
+$mail->Body = "Click to reset your password:<br> <a href='$reset_link'>$reset_link</a>";
+
+$mail->send();
+
         $message = "Reset link sent to your email.";
     } else {
         $message = "Email not found.";

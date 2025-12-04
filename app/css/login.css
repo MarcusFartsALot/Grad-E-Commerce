@@ -8,8 +8,8 @@
     pointer-events: auto;
     max-width: 720px;
     background: #fff;
+    border: 1px solid #333;
     transform: translate(-50%, -50%);
-    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.08);
 }
 
 .login-form .close-btn {
@@ -250,3 +250,45 @@ form button:hover {
         padding: 30px 20px;
     }
 }
+
+/* Temp message floating box */
+#temp-msg {
+    display: none;
+    background: #ff4d4d;
+    color: white;
+    padding: 10px 15px;
+    border-radius: 5px;
+    margin: 15px auto;
+    font-size: 14px;
+    width: 350px;
+    text-align: center;
+    animation: fadeOut 1s ease-in-out forwards;
+}
+
+/* When PHP adds class "show" */
+#temp-msg.show {
+    display: block;
+}
+
+/* Fade-out animation */
+@keyframes fadeOut {
+    0% { opacity: 1; }
+    70% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+/* Email not verified popup (previous inline CSS) */
+.email-popup {
+    background: white;
+    padding: 30px 40px;
+    border-radius: 10px;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    width: 400px;
+    margin: 150px auto;
+}
+
+.email-popup h2 {
+    color: #d9534f;
+}
+

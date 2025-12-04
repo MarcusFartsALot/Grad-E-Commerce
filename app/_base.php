@@ -18,6 +18,12 @@ $dbPass = getenv('DB_PASS') ?: '';
 
 $dsn = "mysql:host=$dbHost;dbname=$dbName;charset=utf8mb4";
 
+use PHPMailer\PHPMailer\PHPMailer;
+use PHPMailer\PHPMailer\Exception;
+require 'PHPMailer/src/Exception.php';
+require 'PHPMailer/src/PHPMailer.php';
+require 'PHPMailer/src/SMTP.php';
+
 try {
     $conn = new PDO($dsn, $dbUser, $dbPass, [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,  // Enable exceptions
@@ -91,7 +97,6 @@ function redirect($url = null)
 // ============================================================================
 
 // Encode HTML special characters
-function encode($value)
 {
     return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
@@ -103,7 +108,6 @@ function test_input($data)
 }
 
 // Validate email
-function is_email($email)
 {
     return filter_var($email, FILTER_VALIDATE_EMAIL) !== false;
 }
@@ -116,21 +120,18 @@ function html_text($key, $attr = '', $value = '')
 }
 
 // Generate <input type='password'>
-function html_password($key, $attr = '')
 {
     echo "<input type='password' id='$key' name='$key' value='' $attr>";
 }
 
 
 // Generate <input type='search'>
-function html_search($key, $value = '', $attr = '')
 {
     $value = encode($value);
     echo "<input type='search' id='$key' name='$key' value='$value' $attr>";
 }
 
 // Generate <select>
-function html_select($key, $items, $default = '- Select One -', $attr = '', $selected_value = '')
 {
     $selected_value = encode($selected_value);
     echo "<select id='$key' name='$key' $attr>";
@@ -145,21 +146,18 @@ function html_select($key, $items, $default = '- Select One -', $attr = '', $sel
 }
 
 // Generate <input type='number'>
-function html_number($key, $value = '', $min = '', $max = '', $step = '', $attr = '')
 {
     $value = encode($value);
     echo "<input type='number' id='$key' name='$key' value='$value' min='$min' max='$max' step='$step' $attr>";
 }
 
 // Generate <textarea>
-function html_textarea($key, $attr = '')
 {
     $value = encode($GLOBALS[$key] ?? '');
     echo "<textarea id='$key' name='$key' $attr>$value</textarea>";
 }
 
 // Generate SINGLE <input type='checkbox'>
-function html_checkbox($key, $label = '', $attr = '')
 {
     $value = encode($GLOBALS[$key] ?? '');
     $status = $value == 1 ? 'checked' : '';
@@ -167,7 +165,6 @@ function html_checkbox($key, $label = '', $attr = '')
 }
 
 // Generate <input type='radio'> list
-function html_radios($key, $items, $br = false)
 {
     $value = encode($GLOBALS[$key] ?? '');
     echo '<div>';
@@ -182,13 +179,11 @@ function html_radios($key, $items, $br = false)
 }
 
 // Generate <input type='file'>
-function html_file($key, $accept = '', $attr = '')
 {
     echo "<input type='file' id='$key' name='$key' accept='$accept' $attr>";
 }
 
 // Generate table headers <th>
-function table_headers($fields, $sort, $dir, $href = '')
 {
     foreach ($fields as $k => $v) {
         $d = 'asc'; // Default direction
@@ -332,6 +327,84 @@ function log_user_action(PDO $conn, int $user_id, string $action_type, string $d
         // Optional: log error somewhere
         error_log("Failed to log action: " . $e->getMessage());
         return false;
+    }
+}
+
+
+$EMAIL_CONFIG = [
+    'smtp_host' => 'smtp.gmail.com',
+    'smtp_user' => 'alextanchunhao@gmail.com',  
+    'smtp_pass' => 'henahtmkovhjjgrf',
+    'smtp_port' => 587,
+    'base_url'  => BASE_URL
+];
+
+
+function sendVerificationEmail($gmail, $token) {
+    global $EMAIL_CONFIG;
+
+    $mail = new PHPMailer(true);
+
+    try {
+        $mail->isSMTP();
+        $mail->Host       = $EMAIL_CONFIG['smtp_host'];
+        $mail->SMTPAuth   = true;
+        $mail->Username   = $EMAIL_CONFIG['smtp_user'];
+        $mail->Password   = $EMAIL_CONFIG['smtp_pass'];
+        $mail->SMTPSecure = 'tls';
+        $mail->Port       = $EMAIL_CONFIG['smtp_port'];
+
+        $mail->setFrom($EMAIL_CONFIG['smtp_user'], 'Account Verification');
+        $mail->addAddress($gmail);
+
+        $verify_link = $EMAIL_CONFIG['base_url'] . "verify.php?token=" . $token;
+
+        $mail->isHTML(true);
+        $mail->Subject = "Verify Your Email";
+        $mail->Body = "
+            <h2>Email Verification</h2><br>
+            <p>Click the link to verify your account:</p><br>
+            <a href='$verify_link'>$verify_link</a><br>
+            <p>This link expires in 15 minutes.</p>
+        ";
+
+        $mail->send();
+    } catch (Exception $e) {
+        echo "Email error: " . $mail->ErrorInfo;
+    }
+}
+
+function sendResetPassword($gmail, $token) {
+    global $EMAIL_CONFIG;
+
+    $mail = new PHPMailer(true);
+
+    try {
+        $mail->isSMTP();
+        $mail->Host       = $EMAIL_CONFIG['smtp_host'];
+        $mail->SMTPAuth   = true;
+        $mail->Username   = $EMAIL_CONFIG['smtp_user'];
+        $mail->Password   = $EMAIL_CONFIG['smtp_pass'];
+        $mail->SMTPSecure = 'tls';
+        $mail->Port       = $EMAIL_CONFIG['smtp_port'];
+
+        $mail->setFrom($EMAIL_CONFIG['smtp_user'], 'System Reset');
+        $mail->addAddress($gmail);
+
+        $reset_link = $EMAIL_CONFIG['base_url'] . "reset_password.php?token=" . $token;
+
+        $mail->isHTML(true);
+        $mail->Subject = "Password Reset Link";
+        $mail->Body = "
+            <h2>Reset Password</h2>
+            <p>Click the link below to reset:</p><br>
+            <a href='$reset_link'>$reset_link</a><br>
+            <p>This link expires in 15 minutes.</p>
+        ";
+
+        $mail->send();
+    } catch (Exception $e) {
+        echo "Email error: " . $mail->ErrorInfo;
     }
 }
 

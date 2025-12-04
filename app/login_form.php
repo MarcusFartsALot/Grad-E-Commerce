@@ -1,6 +1,7 @@
 <?php
 include_once '_base.php';
 
+
 if (is_post() && isset($_POST['login'])) {
     $gmail = req('gmail');
     $password = req('password');
@@ -9,7 +10,7 @@ if (is_post() && isset($_POST['login'])) {
     if ($gmail == '') {
         $_err['gmail'] = 'Required';
     } elseif (!is_email($gmail)) {
-        $_err['gmail'] = 'Invalid email';
+        temp('error', 'Invalid Email Format');
     }
 
     // Validate password
@@ -19,36 +20,87 @@ if (is_post() && isset($_POST['login'])) {
 
     // Attempt login if no validation errors
     if (!$_err) {
+
         $stm = $conn->prepare("SELECT * FROM users WHERE gmail = ?");
         $stm->execute([$gmail]);
         $user = $stm->fetch();
 
-        if ($user && password_verify($password, $user['password'])) {
-            // Set session
-            $_SESSION['user_id'] = $user['user_id'];
-            $_SESSION['user_email'] = $user['gmail'];
-            $_SESSION['name'] = $user['full_name'] ?? $user['username'];
-            $_SESSION['user_role'] = strtolower($user['role']);
-            $_SESSION['profile_image'] = $user['profile_image'] ?? 'default.jpg';
+        if ($user) {
 
-            temp('info', "Welcome, $_SESSION[name]");
-
-            // Redirect based on role
-            switch ($_SESSION['user_role']) {
-                case 'admin':
-                    redirect(BASE_URL . 'user/employees_home.php');
-                    break;
-                case 'customer':
-                    redirect(BASE_URL . 'home.php');
-                    break;
-                default:
-                    $_err['password'] = 'Unauthorized role access';
+            // Wrong password
+            if (!password_verify($password, $user['password'])) {
+                temp('error', "Email or password not matched!");
             }
-        } else {
-            $_err['password'] = 'Email or password not matched';
+            // Email not verified
+            elseif ($user['verified'] == 0) {
+                $gmail_escaped = htmlspecialchars($gmail);
+
+                echo "
+                <html><head>
+                <meta charset='UTF-8'>
+                <title>Email Not Verified</title>
+
+                <style>
+                    body {
+                        font-family: Arial;
+                        background: rgba(0,0,0,0.5);
+                        display: flex;
+                        justify-content: center;
+                        align-items: center;
+                        height: 100vh;
+                        margin: 0;
+                    }
+                    .popup {
+                        background: white;
+                        padding: 30px 40px;
+                        border-radius: 10px;
+                        text-align: center;
+                        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                        width: 400px;
+                    }
+                    h2 { color: #d9534f; }
+                    a { color:#0d6efd; font-weight:bold; }
+                </style>
+
+                </head><body>
+                    <div class='popup'>
+                        <h2>Email Not Verified</h2>
+                        <p>Please verify your email before logging in.</p>
+                        <br>
+                        <a href='resend_verification.php?email=$gmail_escaped'>
+                            Resend Verification Email
+                        </a>
+                    </div>
+                </body></html>
+                ";
+                exit;
+            }
+
+            // Successful login
+            else {
+                $_SESSION['user_id'] = $user['user_id'];
+                $_SESSION['user_email'] = $user['gmail'];
+                $_SESSION['name'] = $user['full_name'] ?? $user['gmail'];
+                $_SESSION['user_role'] = strtolower($user['role']);
+                $_SESSION['profile_image'] = $user['profile_image'] ?? 'default.jpg';
+
+                temp('info', "Welcome, $_SESSION[name]");
+
+                switch ($_SESSION['user_role']) {
+                    case 'admin': redirect(BASE_URL . 'user/employees_home.php'); break;
+                    case 'customer': redirect(BASE_URL . 'home.php'); break;
+                    default: $_err['password'] = 'Unauthorized role access';
+                }
+            }
+        }
+        // No user found
+        else {
+             temp('error', 'Email or password not matched!');
         }
     }
 }
+
+
 
 // ----------------------------------------------------------------------------
 // SIGNUP
@@ -74,16 +126,30 @@ if (is_post() && isset($_POST['signup'])) {
     }
 
     if (!$_err) {
-        // Hash password and insert user
         $hashed = password_hash($password, PASSWORD_DEFAULT);
-        $stm = $conn->prepare("INSERT INTO users (gmail, password, role) VALUES (?, ?, 'customer')");
-        $stm->execute([$gmail, $hashed]);
-        temp('info', 'Account created successfully');
+
+        // generate verification token
+        $token = bin2hex(random_bytes(20));
+
+        // insert user (verified = 0)
+        $stm = $conn->prepare("
+            INSERT INTO users (gmail, password, role, verified, verification_token)
+            VALUES (?, ?, 'customer', 0, ?)
+        ");
+        $stm->execute([$gmail, $hashed, $token]);
+
+        // send verification email
+        sendVerificationEmail($gmail, $token);
+
+        temp('info', 'Account created! Please check your email to verify.');
         redirect(BASE_URL . 'login_form.php');
+
+        echo "<script>alert('Registration successful! Check your email to verify.');</script>";
     }
 }
 
-// ----------------------------------------------------------------------------
+
+
 
 $_title = 'Login';
 ?>
@@ -104,6 +170,19 @@ $_title = 'Login';
     <div class="blur-bg-overlay"></div>
     <div class="login-form">
         <a class="close-btn" href="<?= BASE_URL ?>home.php"><i class="fa-solid fa-xmark"></i></a>
+    
+    <div id="temp-msg" style="
+        display:none;
+        background:#ff4d4d;
+        color:white;
+        padding:10px 15px;
+        border-radius:5px;
+        margin-bottom:15px;
+        font-size:14px;
+    ">
+        <?= temp('error') ?? '' ?>
+</div>
+
 
         <!-- LOGIN FORM -->
         <div class="form-box login">
@@ -115,7 +194,6 @@ $_title = 'Login';
             <div class="form-content">
                 <h2>LOGIN</h2>
 
-                <!-- Show error if login failed -->
                 <?php if (!empty($error_msg)): ?>
                     <p class="error-msg" style="color:red;"><?= $error_msg ?></p>
                 <?php endif; ?>

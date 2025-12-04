@@ -22,18 +22,24 @@ if (is_post() && isset($_POST['reset_password'])) {
         $hashed = password_hash($password, PASSWORD_DEFAULT);
         $conn->prepare("UPDATE users SET password=?, reset_token=NULL WHERE user_id=?")
             ->execute([$hashed, $user['user_id']]);
-        $success = "Password successfully reset! <a href='login_form.php'>Login</a>";
+        $success = "Password successfully reset!<br>
+        <p>You will be redirected to login page in 3 seconds...</p>";
     }
 }
 ?>
 
 <!DOCTYPE html>
 <html lang="en">
-<head>
+    <head>
     <meta charset="UTF-8">
     <title>Reset Password</title>
     <link rel="stylesheet" href="<?= BASE_URL ?>css/forgot_reset.css">
+
+    <?php if ($success): ?>
+        <meta http-equiv="refresh" content="3;url=<?= BASE_URL ?>login_form.php">
+    <?php endif; ?>
 </head>
+
 <body>
     <div class="container">
         <div class="card">
