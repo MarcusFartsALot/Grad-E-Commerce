@@ -1,74 +1,86 @@
 body {
-    margin: 0;
     font-family: Arial, sans-serif;
-    background: linear-gradient(to right, #6a11cb, #2575fc);
-    height: 100vh;
+    background: #eef3ff;
     display: flex;
     justify-content: center;
     align-items: center;
+    height: 100vh;
+    margin: 0;
 }
 
 .container {
+    width: 100%;
     display: flex;
     justify-content: center;
-    align-items: center;
-    width: 100%;
 }
 
 .card {
-    background: #fff;
-    padding: 40px 30px;
-    border-radius: 12px;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-    width: 100%;
-    max-width: 400px;
+    background: white;
+    padding: 30px 35px;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    width: 380px;
     text-align: center;
 }
 
-.card h2 {
-    margin-bottom: 20px;
-    color: #333;
+h2 {
+    margin-bottom: 10px;
+    font-size: 20px;
 }
 
-.card p {
-    color: #555;
+p {
+    margin-bottom: 12px;
+    font-size: 14px;
 }
 
-.card input {
-    width: 100%;
-    padding: 12px 15px;
-    margin: 10px 0;
-    border-radius: 8px;
-    border: 1px solid #ccc;
-    font-size: 16px;
-}
-
-.card button {
+input[type=email],
+input[type=password] {
     width: 100%;
     padding: 12px;
+    margin: 12px 0;
+    border-radius: 5px;
+    border: 1px solid #aaa;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    background: #4a6cf7;
+    color: white;
     border: none;
-    border-radius: 8px;
-    background: #2575fc;
-    color: #fff;
-    font-size: 16px;
+    border-radius: 5px;
     cursor: pointer;
-    margin-top: 10px;
-    transition: 0.3s;
+    margin-top: 5px;
+    font-size: 14px;
 }
 
-.card button:hover {
-    background: #6a11cb;
-}
-
-.card a {
-    color: #2575fc;
-    text-decoration: none;
+button:hover {
+    background: #3653d7;
 }
 
 .error {
     color: red;
+    margin-bottom: 10px;
 }
 
-.success, .message {
+.success {
     color: green;
+    margin-bottom: 10px;
+}
+
+.message {
+    color: red;
+    margin-bottom: 10px;
+}
+
+a {
+    text-decoration: none;
+    color: #4a6cf7;
+    font-size: 14px;
+}
+
+a:hover {
+    text-decoration: underline;
 }

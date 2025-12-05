@@ -49,7 +49,9 @@ if (is_post()) {
                     h2 { color:green; margin-bottom:10px; }
                 </style>
                 <script>
-                    
+                    setTimeout(() => {
+                        window.location.href = 'login_form.php';
+                    }, 3000);
                 </script>
                 </head><body>
                     <div class='box'>
@@ -70,48 +72,7 @@ if (is_post()) {
 <head>
     <title>Resend Verification</title>
     <meta charset="UTF-8">
-    <style>
-        body {
-            font-family: Arial;
-            background: #eef3ff;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-        }
-        .card {
-            background: white;
-            padding: 30px 35px;
-            border-radius: 10px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-            width: 380px;
-            text-align: center;
-        }
-        input[type=email] {
-            width: 100%;
-            padding: 12px;
-            margin: 12px 0;
-            border-radius: 5px;
-            border: 1px solid #aaa;
-        }
-        button {
-            width: 100%;
-            padding: 12px;
-            background:#4a6cf7;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-        }
-        button:hover { background:#3653d7; }
-        .error { color:red; margin-bottom:10px; }
-    </style>
-    <script>
-    setTimeout(() => {
-        window.location.href = "login_form.php";
-    }, 3000);
-</script>
-
+    
 </head>
 <body>
 

@@ -7,7 +7,7 @@ if (is_post() && isset($_POST['place_order'])) {
     $name = filter_var($_POST['name'], FILTER_SANITIZE_STRING);
     $number = filter_var($_POST['number'], FILTER_SANITIZE_STRING);
     $email = filter_var($_POST['email'], FILTER_SANITIZE_EMAIL);
-    $address = $_POST['flat'] . ', ' . $_POST['street'] . ', ' . $_POST['city'] . ', ' . $_POST['country'] . ' - ' . $_POST['pin_code'];
+    $address = $_POST['flat'] . ", " . $_POST['street'] . ", " . $_POST['city'];
     $address = filter_var($address, FILTER_SANITIZE_STRING);
     $method = filter_var($_POST['method'], FILTER_SANITIZE_STRING);
 
@@ -33,11 +33,18 @@ if (is_post() && isset($_POST['place_order'])) {
                 $cart_items = $verify_items->fetchAll(PDO::FETCH_ASSOC);
                 $total = 0;
 
-                // Create new order
-                $insert_order = $conn->prepare("INSERT INTO orders (user_id, total_amount, status) VALUES (?, ?, 'pending')");
-                // We'll fill total later after loop
-                $insert_order->execute([$user_id, 0]);
+                $insert_order = $conn->prepare("
+                    INSERT INTO orders (user_id, address, total_amount, status) 
+                    VALUES (?, ?, 0, 'pending')
+                ");
+
+                $insert_order->execute([
+                    $user_id,
+                    $address
+                ]);
+
                 $order_id = $conn->lastInsertId();
+
 
                 // Insert items
                 $insert_item = $conn->prepare("INSERT INTO order_items (order_id, product_id, quantity, subtotal) VALUES (?, ?, ?, ?)");
