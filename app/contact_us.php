@@ -1,62 +1,97 @@
 <?php
-if (is_post()) {
-    $to = "yongss-wm22@student.tarc.edu.my";
-    $user_email = test_input(post('_user_email'));
-    $subject = test_input(post('_subject'));
-    $user_message = test_input(post('_message'));
-    $message = "User Email: " . $user_email . "\n\nMessage:\n" . $user_message;
-    $headers = "From: your_email@gmail.com";
+include_once '_base.php';
 
-    $status_msg = "";
+use PHPMailer\PHPMailer\PHPMailer;
+use PHPMailer\PHPMailer\Exception;
 
-    if (mail($to, $subject, $message, $headers)) {
-        $status = "success";
-        $status_msg = "Email sent successfully!";
+$success = "";
+$error = "";
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['send_message'])) {
+
+    $name = trim($_POST['_name'] ?? '');
+    $email = trim($_POST['_email'] ?? '');
+    $message = trim($_POST['_message'] ?? '');
+
+    if ($name === '' || $email === '' || $message === '') {
+        $error = "All fields are required.";
+    } elseif (!is_email($email)) {
+        $error = "Please enter a valid email address.";
     } else {
-        $status = "error";
-        $status_msg = "Failed to send email.";
+
+        try {
+            $mail = new PHPMailer(true);
+
+            // SMTP setup
+            $mail->isSMTP();
+            $mail->Host       = $EMAIL_CONFIG['smtp_host'];
+            $mail->SMTPAuth   = true;
+            $mail->Username   = $EMAIL_CONFIG['smtp_user'];
+            $mail->Password   = $EMAIL_CONFIG['smtp_pass'];
+            $mail->SMTPSecure = 'tls';
+            $mail->Port       = $EMAIL_CONFIG['smtp_port'];
+
+            // Gmail rules: sender must be smtp_user
+            $mail->setFrom($EMAIL_CONFIG['smtp_user'], "Customer Contact");
+            $mail->addReplyTo($email, $name);        // customer email
+            $mail->addAddress($EMAIL_CONFIG['smtp_user']); // send to yourself
+
+            // Email content
+            $mail->isHTML(true);
+            $mail->Subject = "New Contact Message from $name";
+            $mail->Body = "
+                <h3>New Contact Message</h3>
+                <p><strong>Name:</strong> {$name}</p>
+                <p><strong>Email:</strong> {$email}</p>
+                <p><strong>Message:</strong><br>" . nl2br(encode($message)) . "</p>
+            ";
+
+            $mail->send();
+            $success = "Your message has been sent successfully!";
+
+        } catch (Exception $e) {
+            $error = "Error sending message: " . $mail->ErrorInfo;
+        }
     }
 }
 ?>
 
+<link rel="stylesheet" href="contact_us.css">
+
 <div id="whole">
     <div id="contact_us_div">
+
+        <?php if ($success): ?>
+            <div class="success"><?= encode($success) ?></div>
+        <?php endif; ?>
+
+        <?php if ($error): ?>
+            <div class="error"><?= encode($error) ?></div>
+        <?php endif; ?>
+
+        <h2 style="color:white;">Contact Us</h2>
+        <p>If you have questions, feel free to contact our developer.</p>
+
         <div id="contact_container">
 
-
+            <!-- Contact Form -->
             <div id="contact_form">
-                <h1>Contact Us</h1>
-                <p>We appreciate your interest in our services.
-                    For any inquiries, feedback, or support requests,
-                    please complete the contact form below.
-                    Our team is committed to responding promptly and ensuring
-                    that your experience with us is seamless and efficient.
-                </p>
-                <form method="post">
-                    Your Email: <?php html_text('_user_email'); ?>
-                    Subject: <?php html_text('_subject'); ?>
-                    Message:
-                    <textarea id="_message" name="_message"></textarea>
-                    <button type="submit">Send</button>
-                    <?php if (!empty($status_msg)): ?>
-                        <div class="<?= $status ?>">
-                            <?= $status_msg ?>
-                        </div>
-                    <?php endif; ?>
+                <form action="" method="POST">
+                    <input type="text" name="_name" placeholder="Your Name" required>
+                    <input type="text" name="_email" placeholder="Your Email" required>
+                    <textarea id="_message" name="_message" placeholder="Your Message..." required></textarea>
+                    <button type="submit" name="send_message">Send Message</button>
                 </form>
             </div>
 
-
+            <!-- Google Map -->
             <div id="contact_map">
-                <h2>Our Store Location</h2>
-                <div style="position:relative; width:100%; height:0; padding-bottom:56.25%;">
-                    <iframe
-                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3983.5378121733747!2d101.72398217611583!3d3.2152551967599208!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x31cc3843bfb6a031%3A0x2dc5e067aae3ab84!2sTunku%20Abdul%20Rahman%20University%20of%20Management%20and%20Technology%20(TAR%20UMT)!5e0!3m2!1sen!2smy!4v1763288049318!5m2!1sen!2smy"
-                        style="position:absolute; top:0; left:0; width:100%; height:100%; border:0;" allowfullscreen=""
-                        loading="lazy" referrerpolicy="no-referrer-when-downgrade">
-                    </iframe>
-                </div>
+                <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3786.4405319882894!2d101.72400367473057!3d3.2139481967612156!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x31cc386bb5535b83%3A0x2d08b6c5b6fd0155!2sTAR%20UMT%20Cyber%20Centre%20(CITC)!5e1!3m2!1szh-CN!2smy!4v1764912504808!5m2!1szh-CN!2smy" 
+                    width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade">
+                </iframe>
             </div>
+
         </div>
     </div>
 </div>
+
