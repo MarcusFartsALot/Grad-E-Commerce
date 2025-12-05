@@ -17,17 +17,10 @@ foreach ($users as $u) {
 
 $roles = ['admin' => 'Admin', 'customer' => 'Customer'];
 
-// --- FETCH ALL ACTION TYPES FOR FILTER ---
-$action_types_stmt = $conn->prepare("SELECT DISTINCT action_type FROM user_actions");
-$action_types_stmt->execute();
-$action_types = $action_types_stmt->fetchAll(PDO::FETCH_COLUMN);
-
 // --- HANDLE FILTERS ---
 $search_query = $_GET['search'] ?? '';
 $selected_user = $_GET['user'] ?? '';
-$selected_action = $_GET['action_type'] ?? '';
 $selected_role = $_GET['role'] ?? ''; // for User Management
-$action_page = req('action_page', 1);
 
 // --- BUILD DYNAMIC SQL FOR ACTIONS ---
 $sql = "SELECT ua.action_id, u.username AS customer_name, ua.action_type, ua.description, ua.created_at
@@ -36,36 +29,11 @@ $sql = "SELECT ua.action_id, u.username AS customer_name, ua.action_type, ua.des
         WHERE u.role = 'customer'";
 $action_params = [];
 
-if ($search_query !== '') {
-   $sql .= " AND ua.description LIKE ?";
-   $action_params[] = '%' . $search_query . '%';
-}
-
-if ($selected_user !== '') {
-   $sql .= " AND ua.user_id = ?";
-   $action_params[] = $selected_user;
-}
-
-if ($selected_action !== '') {
-   $sql .= " AND ua.action_type = ?";
-   $action_params[] = $selected_action;
-}
-
-$sql .= " ORDER BY ua.created_at DESC";
-
-// --- PAGINATE ACTIONS ---
-$actionPager = new SimplePager($sql, $action_params, 10, $action_page);
-$actionRecords = $actionPager->result;
 
 // --- BUILD DYNAMIC SQL FOR USER MANAGEMENT ---
 $page = req('page', 1);
 $user_query = "SELECT user_id, username, gmail, phone, role, profile_image, created_at FROM users WHERE 1=1";
 $user_params = [];
-
-if ($search_query !== '') {
-   $user_query .= " AND username LIKE ?";
-   $user_params[] = '%' . $search_query . '%';
-}
 
 if ($selected_user !== '') {
    $user_query .= " AND user_id = ?";
@@ -108,8 +76,7 @@ if (is_post() && isset($_POST['delete'])) {
             }
 
             // Log action
-            $log_action = $conn->prepare("INSERT INTO user_actions (user_id, action_type, description) VALUES (?, 'delete', ?)");
-            $log_action->execute([$admin_id, 'Deleted user ID: ' . $id]);
+            log_user_action($conn, $admin_id, "delete", "Deleted user ID: " . $id);
 
             // Delete related carts first
             $delete_carts = $conn->prepare("DELETE FROM carts WHERE user_id = ?");
@@ -146,49 +113,7 @@ if (is_post() && isset($_POST['delete'])) {
    <section class="side-section">
       <div class="section">
          <form class="search-bar" method="GET" action="">
-            <?= html_search('search', $search_query ?? '', "placeholder='Search by description'") ?>
-            <?= html_select('user', array_combine($users_list, $users_list), 'All Users', "class='user-select'", $selected_user ?? '') ?>
-            <?= html_select('action_type', array_combine($action_types, $action_types), 'All Actions', "class='action-select'", $selected_action ?? '') ?>
-            <button type="submit">Filter</button>
-         </form>
-
-         <h3>Customer Action List</h3>
-         <p class="pager-info">
-            <?= $actionPager->count ?> of <?= $actionPager->item_count ?> action(s) |
-            Page <?= $actionPager->page ?> of <?= $actionPager->page_count ?>
-         </p>
-         <table>
-            <thead>
-               <tr>
-                  <th>ID</th>
-                  <th>Action ID</th>
-                  <th>Customer Name</th>
-                  <th>Description</th>
-                  <th>Action</th>
-                  <th>Action Date</th>
-               </tr>
-            </thead>
-            <tbody>
-               <?php $index = 1 + ($actionPager->page - 1) * $actionPager->limit; ?>
-               <?php foreach ($actionRecords as $record): ?>
-                  <tr>
-                     <td><?= $index++ ?>.</td>
-                     <td><?= htmlspecialchars($record['action_id']); ?></td>
-                     <td><?= htmlspecialchars($record['customer_name']); ?></td>
-                     <td><?= htmlspecialchars($record['description']); ?></td>
-                     <td><?= htmlspecialchars($record['action_type']); ?></td>
-                     <td><?= htmlspecialchars($record['created_at']); ?></td>
-                  </tr>
-               <?php endforeach; ?>
-            </tbody>
-         </table>
-         <?= $actionPager->html() ?>
-      </div>
-
-      <div class="section">
-         <form class="search-bar" method="GET" action="">
             <?= html_search('search', $search_query ?? '', "placeholder='Search by name'") ?>
-            <?= html_select('user', array_combine($users_list, $users_list), 'All Users', "class='user-select'", $selected_user ?? '') ?>
             <?= html_select('role', $roles, 'All Roles', "class='action-select'", $selected_role ?? '') ?>
             <button type="submit">Search</button>
             <a href="admin_add_customer.php" class="popup-trigger">+ Add User</a>

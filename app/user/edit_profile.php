@@ -1,17 +1,15 @@
 <?php
 include_once '../_base.php';
 
-// Decide which layout to include based on role
-if (isset($_SESSION['user_role'])) {
-    if ($_SESSION['user_role'] === 'admin') {
-        include 'employees_sidebar.php';
-    } elseif ($_SESSION['user_role'] === 'customer') {
-        include '../header.php';
-    }
-}
-
+auth('customer', 'admin');
 
 $adminID = $_SESSION['user_id'];
+
+if (!$adminID) {
+    temp('error', 'Not logged in!');
+    redirect(BASE_URL . 'home.php');
+    exit;
+}
 
 // Fetch user data
 $fetch_user = $conn->prepare("SELECT * FROM `users` WHERE user_id = ?");
@@ -19,7 +17,8 @@ $fetch_user->execute([$adminID]);
 $user = $fetch_user->fetch(PDO::FETCH_ASSOC);
 
 if (!$user) {
-    echo "<script>alert('User not found!'); window.location.href='admin_home.php';</script>";
+    temp('info', 'User not found!');
+    redirect(BASE_URL . 'home.php');
     exit;
 }
 
@@ -28,36 +27,42 @@ if (isset($_POST['update'])) {
     $name = filter_var($_POST['username'], FILTER_SANITIZE_STRING);
     $gmail = filter_var($_POST['gmail'], FILTER_SANITIZE_EMAIL);
     $phone = filter_var($_POST['phone'], FILTER_SANITIZE_STRING);
-    $password = $_POST['password'];
-    $confirm = $_POST['confirm_password'];
+    $password = $_POST['password'] ?? '';
+    $confirm = $_POST['confirm_password'] ?? '';
 
-    if ($password !== $confirm) {
-        echo "<script>alert('Passwords do not match!');</script>";
+    // If password field is filled, validate confirmation
+    if ($password !== '' && $password !== $confirm) {
+        temp('error', 'Passwords do not match!');
     } else {
-        // Hash new password
-        $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
+        if ($password !== '') {
+            // Hash new password only if provided
+            $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
+            $update_user = $conn->prepare("
+                UPDATE `users`
+                SET username = ?, gmail = ?, phone = ?, password = ?
+                WHERE user_id = ?
+            ");
+            $update_user->execute([$name, $gmail, $phone, $hashedPassword, $adminID]);
+        } else {
+            // Update without touching password
+            $update_user = $conn->prepare("
+                UPDATE `users`
+                SET username = ?, gmail = ?, phone = ?
+                WHERE user_id = ?
+            ");
+            $update_user->execute([$name, $gmail, $phone, $adminID]);
+        }
 
-        // Update main details
-        $update_user = $conn->prepare("
-            UPDATE `users`
-            SET username = ?, gmail = ?, phone = ?, password = ?
-            WHERE user_id = ?
-        ");
-        $update_user->execute([$name, $gmail, $phone, $hashedPassword, $adminID]);
-
-        // Handle profile image upload
+        // Handle profile image upload (unchanged)
         if (!empty($_FILES['profile_image']['name'])) {
             $image_name = time() . '_' . basename($_FILES['profile_image']['name']);
-            $image_tmp = $_FILES['profile_image']['tmp_name'];
             $upload_dir = '../images/';
             $image_path = $upload_dir . $image_name;
 
-            // Move uploaded file
-            if (move_uploaded_file($image_tmp, $image_path)) {
+            if (move_uploaded_file($_FILES['profile_image']['tmp_name'], $image_path)) {
                 $update_image = $conn->prepare("UPDATE `users` SET profile_image = ? WHERE user_id = ?");
                 $update_image->execute([$image_name, $adminID]);
 
-                // Optionally delete old image if not default
                 if (!empty($user['profile_image']) && file_exists($upload_dir . $user['profile_image'])) {
                     unlink($upload_dir . $user['profile_image']);
                 }
@@ -67,6 +72,15 @@ if (isset($_POST['update'])) {
         temp('info', 'Profile updated successfully!');
         redirect(BASE_URL . 'user/edit_profile.php');
         exit;
+    }
+}
+
+// Decide which layout to include based on role
+if (isset($_SESSION['user_role'])) {
+    if ($_SESSION['user_role'] === 'admin') {
+        include 'employees_sidebar.php';
+    } elseif ($_SESSION['user_role'] === 'customer') {
+        include '../header.php';
     }
 }
 ?>
@@ -82,7 +96,7 @@ if (isset($_POST['update'])) {
 </head>
 
 <body>
-    <section class="home-section">
+    <section class="side-section">
         <div class="admin-form">
             <div class="admin-container">
                 <form id="editProfileForm" action="" method="POST" enctype="multipart/form-data" class="admin_form">
@@ -96,37 +110,35 @@ if (isset($_POST['update'])) {
                     <div class="form-group">
                         <label>YOUR NAME</label>
                         <div class="input-group">
-                            <input type="text" name="username" value="<?= htmlspecialchars($user['username']); ?>"
-                                required>
+                            <?php html_text('username', "placeholder='Enter username' required maxlength='100'", $user['username']); ?>
                         </div>
                     </div>
 
                     <div class="form-group">
                         <label>YOUR EMAIL</label>
                         <div class="input-group">
-                            <input type="email" name="gmail" value="<?= htmlspecialchars($user['gmail']); ?>" required>
+                            <?php html_text('gmail', "type='email' required", $user['gmail']); ?>
                         </div>
                     </div>
 
                     <div class="form-group">
                         <label>YOUR PHONE NUMBER</label>
                         <div class="input-group">
-                            <input type="text" name="phone" value="<?= htmlspecialchars($user['phone'] ?? ''); ?>"
-                                placeholder="Enter phone number" required>
+                            <?php html_text('phone', "placeholder='Enter phone number' required", $user['phone'] ?? ''); ?>
                         </div>
                     </div>
 
                     <div class="form-group">
                         <label>NEW PASSWORD</label>
                         <div class="input-group">
-                            <input type="password" name="password" placeholder="Enter new password" required>
+                            <?php html_password('password', "placeholder='Enter new password'"); ?>
                         </div>
                     </div>
 
                     <div class="form-group">
                         <label>CONFIRM PASSWORD</label>
                         <div class="input-group">
-                            <input type="password" name="confirm_password" placeholder="Confirm password" required>
+                            <?php html_password('confirm_password', "placeholder='Confirm password'"); ?>
                         </div>
                     </div>
 
@@ -145,7 +157,7 @@ if (isset($_POST['update'])) {
                     <div class="form-group">
                         <label>PROFILE IMAGE</label>
                         <div class="input-group">
-                            <input type="file" name="profile_image" accept="image/*">
+                            <?php html_file('profile_image', 'image/*'); ?>
                         </div>
                     </div>
                 </form>

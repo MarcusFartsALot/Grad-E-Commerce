@@ -54,6 +54,14 @@ auth('admin');
     </li>
 
     <li>
+      <a href="<?= BASE_URL ?>user/admin_customer_list.php">
+        <i class='bx bx-user-check'></i>
+        <span class="links_name">Customer Action</span>
+      </a>
+      <span class="tooltip">Customer Action List</span>
+    </li>
+
+    <li>
       <a href="<?= BASE_URL ?>user/admin_crud_customer.php">
         <i class='bx bx-user'></i>
         <span class="links_name">Manage Staff</span>

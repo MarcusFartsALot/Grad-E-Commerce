@@ -1,10 +1,13 @@
 <?php
 include 'employees_sidebar.php';
 
-// Ensure only admins can access
-if (!isset($_SESSION['user_id']) || $_SESSION['user_role'] !== 'admin') {
-    header("Location: login_form.php");
-    exit();
+auth("admin");
+
+$admin_id = $_SESSION['user_id'] ?? null;
+if ($admin_id === null) {
+    temp('error', 'Not logged in!');
+    redirect('home.php');
+    exit;
 }
 
 $userID = $_GET['id'] ?? null;
@@ -64,8 +67,8 @@ if (is_post() && isset($_POST['update'])) {
             }
         }
 
-        $log_action = $conn->prepare("INSERT INTO admin_actions (user_id, action_type, description) VALUES (?, 'update', ?)");
-        $log_action->execute([$_SESSION['user_id'], 'Updated user ID: ' . $userID]);
+        log_user_action($conn, $admin_id, "update", "Updated user ID: " . $userID);
+
 
         temp('info', 'User updated successfully!');
         redirect('admin_crud_customer.php');
@@ -87,7 +90,7 @@ if (is_post() && isset($_POST['update'])) {
 </head>
 
 <body>
-    <section class="home-section">
+    <section class="side-section">
         <div class="admin-container">
             <form id="editProfileForm" action="" method="POST" enctype="multipart/form-data" class="admin_form">
 

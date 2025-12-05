@@ -12,8 +12,7 @@ if (is_post() && isset($_POST['update_status'])) {
    $update_order->execute([$new_status, $order_id]);
 
    // Log action
-   $log_action = $conn->prepare("INSERT INTO admin_actions (user_id, action_type, description) VALUES (?, 'update', ?)");
-   $log_action->execute([$admin_id, 'Updated order ID: ' . $order_id . ' to status: ' . $new_status]);
+   log_user_action($conn, $admin_id, "Update Order", "Updated order ID: " . $order_id . " to status: " . $new_status);
 
    temp('info', 'Order status updated successfully!');
    redirect($_SERVER['REQUEST_URI']); // reload same page
@@ -46,55 +45,57 @@ $orders = $fetch_orders->fetchAll(PDO::FETCH_ASSOC);
 </head>
 
 <body>
-   <section class="home-section">
-      <div class="product-header">
-         <h3><?= htmlspecialchars($orders[0]['username'] ?? 'Unknown'); ?> Orders</h3>
-         <a href="admin_crud_customer.php" style="background : #333;" class="popup-trigger">Back to Customers</a>
-      </div>
+   <section class="side-section">
+      <div class="section">
+         <div class="product-header">
+            <h3><?= htmlspecialchars($orders[0]['username'] ?? 'Unknown'); ?> Orders</h3>
+            <a href="admin_crud_customer.php" style="background : #333;" class="popup-trigger">Go Back</a>
+         </div>
 
-      <?php if (count($orders) === 0): ?>
-         <p class="empty">No orders found for this customer.</p>
-      <?php else: ?>
-         <table>
-            <thead>
-               <tr>
-                  <th>Order ID</th>
-                  <th>Address</th>
-                  <th>Order Date</th>
-                  <th>Total Amount</th>
-                  <th>Status</th>
-                  <th>Update</th>
-               </tr>
-            </thead>
-            <tbody>
-               <?php foreach ($orders as $order): ?>
+         <?php if (count($orders) === 0): ?>
+            <p class="empty">No orders found for this customer.</p>
+         <?php else: ?>
+            <table>
+               <thead>
                   <tr>
-                     <td><?= $order['order_id']; ?></td>
-                     <td><?= htmlspecialchars($order['address']); ?></td>
-                     <td><?= $order['order_date']; ?></td>
-                     <td>RM<?= number_format($order['total_amount'], 2); ?></td>
-                     <td><?= ucfirst($order['status']); ?></td>
-                     <td>
-                        <form action="" method="POST">
-                           <input type="hidden" name="order_id" value="<?= $order['order_id']; ?>">
-                           <select name="status">
-                              <?php
-                              $statuses = ['pending', 'processing', 'completed', 'cancelled'];
-                              foreach ($statuses as $s):
-                                 ?>
-                                 <option value="<?= $s; ?>" <?= $order['status'] === $s ? 'selected' : ''; ?>>
-                                    <?= ucfirst($s); ?>
-                                 </option>
-                              <?php endforeach; ?>
-                           </select>
-                           <input type="submit" class="btn edit" name="update_status" value="Update">
-                        </form>
-                     </td>
+                     <th>Order ID</th>
+                     <th>Address</th>
+                     <th>Order Date</th>
+                     <th>Total Amount</th>
+                     <th>Status</th>
+                     <th>Update</th>
                   </tr>
-               <?php endforeach; ?>
-            </tbody>
-         </table>
-      <?php endif; ?>
+               </thead>
+               <tbody>
+                  <?php foreach ($orders as $order): ?>
+                     <tr>
+                        <td><?= $order['order_id']; ?></td>
+                        <td><?= htmlspecialchars($order['address']); ?></td>
+                        <td><?= $order['order_date']; ?></td>
+                        <td>RM<?= number_format($order['total_amount'], 2); ?></td>
+                        <td><?= ucfirst($order['status']); ?></td>
+                        <td>
+                           <form action="" method="POST">
+                              <input type="hidden" name="order_id" value="<?= $order['order_id']; ?>">
+                              <select name="status">
+                                 <?php
+                                 $statuses = ['pending', 'processing', 'completed', 'cancelled'];
+                                 foreach ($statuses as $s):
+                                    ?>
+                                    <option value="<?= $s; ?>" <?= $order['status'] === $s ? 'selected' : ''; ?>>
+                                       <?= ucfirst($s); ?>
+                                    </option>
+                                 <?php endforeach; ?>
+                              </select>
+                              <input type="submit" class="btn edit" name="update_status" value="Update">
+                           </form>
+                        </td>
+                     </tr>
+                  <?php endforeach; ?>
+               </tbody>
+            </table>
+         <?php endif; ?>
+      </div>
    </section>
 </body>
 

@@ -65,7 +65,7 @@ if (is_post() && isset($_POST['add'])) {
 </head>
 
 <body>
-   <section class="home-section">
+   <section class="side-section">
       <div class="admin-container">
          <form id="editProfileForm" action="" method="POST" enctype="multipart/form-data" class="admin_form">
 
