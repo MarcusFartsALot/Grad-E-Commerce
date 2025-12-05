@@ -10,7 +10,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // ADD NEW BANNER
             case 'add':
                 if (!empty($_FILES['bannerImage']['tmp_name'])) {
-                    $uploadDir = '../banners';
+                    $uploadDir = '../images/banners/';
                     if (!is_dir($uploadDir)) {
                         mkdir($uploadDir, 0777, true);
                     }
