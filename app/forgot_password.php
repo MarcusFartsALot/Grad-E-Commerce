@@ -34,15 +34,36 @@ $mail->Password = $EMAIL_CONFIG['smtp_pass'];
 $mail->SMTPSecure = 'tls';
 $mail->Port = $EMAIL_CONFIG['smtp_port'];
 
-$mail->setFrom($EMAIL_CONFIG['smtp_user'], 'Reset Password');
+$mail->setFrom($EMAIL_CONFIG['smtp_user'], 'NaBeGrad');
 $mail->addAddress($gmail);
 
 $reset_link = $EMAIL_CONFIG['base_url'] . "reset_password.php?token=" . $token;
 
 $mail->isHTML(true);
-$mail->Subject = "Reset Password";
-$mail->Body = "Click to reset your password:<br> <a href='$reset_link'>$reset_link</a>";
-
+$mail->Subject = "Reset Password Link from NaBeGrad";
+$mail->Body = <<<HTML
+        <html>
+        <body>
+            <h2>Dear Customer,</h2><br>
+            <p>Please click this link to reset the password, this link expires in 15 minute</p><br>
+            <a href= '$reset_link'
+                style="
+                display:inline-block;
+                padding:12px 20px;
+                background:black;
+                color:white;
+                text-decoration:none;
+                font-size:16px;
+                border-radius:5px;">
+            Reset Password
+            </a>
+            <br>
+            <p> If button doesn't work, use this link:</p>
+            <p>$reset_link</p>
+        </body>
+        </html>
+        HTML;
+        
 $mail->send();
 
         $message = "Reset link sent to your email.";

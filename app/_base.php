@@ -361,19 +361,35 @@ function sendVerificationEmail($gmail, $token) {
         $mail->SMTPSecure = 'tls';
         $mail->Port       = $EMAIL_CONFIG['smtp_port'];
 
-        $mail->setFrom($EMAIL_CONFIG['smtp_user'], 'Account Verification');
+        $mail->setFrom($EMAIL_CONFIG['smtp_user'], 'NaBeGrad');
         $mail->addAddress($gmail);
 
         $verify_link = $EMAIL_CONFIG['base_url'] . "verify.php?token=" . $token;
 
         $mail->isHTML(true);
-        $mail->Subject = "Verify Your Email";
-        $mail->Body = "
-            <h2>Email Verification</h2><br>
-            <p>Click the link to verify your account:</p><br>
-            <a href='$verify_link'>$verify_link</a><br>
-            <p>This link expires in 15 minutes.</p>
-        ";
+        $mail->Subject = "Email Verification from NaBeGrad";
+        $mail->Body = <<<HTML
+        <html>
+        <body>
+            <h2>Dear Customer,</h2><br>
+            <p>Please click this link to complete the email verification, this link expires in 15 minute</p><br>
+            <a href= '$verify_link'
+                style="
+                display:inline-block;
+                padding:10px 16px;
+                background:black;
+                color:white;
+                text-decoration:none;
+                font-size:12px;
+                border-radius:5px;">
+            Verify Email
+            </a>
+            <br>
+            <p> If button doesn't work, use this link:</p>
+            <p>$verify_link</p>
+        </body>
+        </html>
+        HTML;
 
         $mail->send();
     } catch (Exception $e) {
@@ -395,19 +411,35 @@ function sendResetPassword($gmail, $token) {
         $mail->SMTPSecure = 'tls';
         $mail->Port       = $EMAIL_CONFIG['smtp_port'];
 
-        $mail->setFrom($EMAIL_CONFIG['smtp_user'], 'System Reset');
+        $mail->setFrom($EMAIL_CONFIG['smtp_user'], 'NaBeGrad');
         $mail->addAddress($gmail);
 
         $reset_link = $EMAIL_CONFIG['base_url'] . "reset_password.php?token=" . $token;
 
         $mail->isHTML(true);
-        $mail->Subject = "Password Reset Link";
-        $mail->Body = "
-            <h2>Reset Password</h2>
-            <p>Click the link below to reset:</p><br>
-            <a href='$reset_link'>$reset_link</a><br>
-            <p>This link expires in 15 minutes.</p>
-        ";
+        $mail->Subject = "Password Reset Link from NaBeGrad";
+        $mail->Body = <<<HTML
+        <html>
+        <body>
+            <h2>Dear Customer,</h2><br>
+            <p>Please click this link to reset the password, this link expires in 15 minute</p><br>
+            <a href= '$reset_link'
+                style="
+                display:inline-block;
+                padding:10px 16px;
+                background:black;
+                color:white;
+                text-decoration:none;
+                font-size:12px;
+                border-radius:5px;">
+            Reset Password
+            </a>
+            <br>
+            <p> If button doesn't work, use this link:</p>
+            <p>$reset_link</p>
+        </body>
+        </html>
+        HTML;
 
         $mail->send();
     } catch (Exception $e) {
