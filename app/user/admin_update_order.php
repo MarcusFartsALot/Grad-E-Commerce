@@ -1,28 +1,57 @@
 <?php
 include 'employees_sidebar.php';
 
-// --- UPDATE ORDER STATUS ---
+
+// 1. Handle Order Status Update
 if (is_post() && isset($_POST['update_status'])) {
    $order_id = filter_var($_POST['order_id'], FILTER_SANITIZE_NUMBER_INT);
    $new_status = filter_var($_POST['status'], FILTER_SANITIZE_STRING);
    $admin_id = $_SESSION['user_id'];
 
-   // Update order status
-   $update_order = $conn->prepare("UPDATE orders SET status = ? WHERE order_id = ?");
-   $update_order->execute([$new_status, $order_id]);
+   // ---  Step 1: Check Payment Method ---
+   $check_method = $conn->prepare("SELECT payment_method FROM orders WHERE order_id = ?");
+   $check_method->execute([$order_id]);
+   $current_order = $check_method->fetch(PDO::FETCH_ASSOC);
+   $method = $current_order['payment_method'] ?? 'cod'; 
 
+   // ---  Step 2: Determine Payment Status ---
+   $new_payment_status = 'pending'; // Default value
+
+   if ($new_status == 'cancelled') {
+       // 1. If Cancelled: Set payment status to Cancelled
+       $new_payment_status = 'cancelled';
+   
+   } else if ($new_status == 'completed') {
+       // 2. If Completed: Set payment status to Paid
+       $new_payment_status = 'paid';
+   
+   } else if ($new_status == 'pending') {
+       // 3.  Special Logic when reverting to Pending 
+       if ($method == 'stripe') {
+           // Stripe (Online): Money already paid, keep as Paid
+           $new_payment_status = 'paid';
+       } else {
+           // Cash (COD): Not delivered yet, revert to Pending
+           $new_payment_status = 'pending';
+       }
+   }
+
+   // ---  Step 3: Execute Update ---
+   $update_order = $conn->prepare("UPDATE orders SET status = ?, payment_status = ? WHERE order_id = ?");
+   $update_order->execute([$new_status, $new_payment_status, $order_id]);
+   
    // Log action
-   log_user_action($conn, $admin_id, "Update Order", "Updated order ID: " . $order_id . " to status: " . $new_status);
+   log_user_action($conn, $admin_id, "Update Order", "Updated order ID: " . $order_id . " to status: " . $new_status . " (Payment: " . $new_payment_status . ")");
 
    temp('info', 'Order status updated successfully!');
-   redirect($_SERVER['REQUEST_URI']); // reload same page
+   redirect($_SERVER['REQUEST_URI']); 
 }
 
 // --- FETCH CUSTOMER ORDERS ---
 $customer_id = filter_var($_GET['id'] ?? 0, FILTER_SANITIZE_NUMBER_INT);
 
 $fetch_orders = $conn->prepare("
-    SELECT o.order_id, o.address, o.order_date, o.total_amount, o.status,
+    SELECT o.order_id, o.address, o.order_date, o.total_amount, o.status, o.payment_status, o.payment_method,
            u.username, u.gmail
     FROM orders o
     JOIN users u ON o.user_id = u.user_id
@@ -31,7 +60,6 @@ $fetch_orders = $conn->prepare("
 ");
 $fetch_orders->execute([$customer_id]);
 $orders = $fetch_orders->fetchAll(PDO::FETCH_ASSOC);
-
 ?>
 
 <!DOCTYPE html>
@@ -47,9 +75,16 @@ $orders = $fetch_orders->fetchAll(PDO::FETCH_ASSOC);
 <body>
    <section class="side-section">
       <div class="section">
+         
+         <?php if ($msg = temp('info')): ?>
+            <div class="message-box info">
+                <i class="fa-solid fa-circle-info"></i> <?= $msg ?>
+            </div>
+         <?php endif; ?>
+
          <div class="product-header">
             <h3><?= htmlspecialchars($orders[0]['username'] ?? 'Unknown'); ?> Orders</h3>
-            <a href="admin_crud_customer.php" style="background : #333;" class="popup-trigger">Go Back</a>
+            <a href="admin_crud_customer.php" class="popup-trigger" style="background:#333;">Go Back</a>
          </div>
 
          <?php if (count($orders) === 0): ?>
@@ -62,6 +97,8 @@ $orders = $fetch_orders->fetchAll(PDO::FETCH_ASSOC);
                      <th>Address</th>
                      <th>Order Date</th>
                      <th>Total Amount</th>
+                     <th>Method</th>
+                     <th>Payment</th> 
                      <th>Status</th>
                      <th>Update</th>
                   </tr>
@@ -71,15 +108,40 @@ $orders = $fetch_orders->fetchAll(PDO::FETCH_ASSOC);
                      <tr>
                         <td><?= $order['order_id']; ?></td>
                         <td><?= htmlspecialchars($order['address']); ?></td>
-                        <td><?= $order['order_date']; ?></td>
+                        <td><?= date('Y-m-d', strtotime($order['order_date'])); ?></td>
                         <td>RM<?= number_format($order['total_amount'], 2); ?></td>
+                        
+                        <td style="font-weight:bold; color:#555;">
+                            <?php 
+                                if($order['payment_method'] == 'stripe') {
+                                    echo '<i class="fa-brands fa-stripe"></i> Online';
+                                } else {
+                                    echo '<i class="fa-solid fa-money-bill-wave"></i> Cash';
+                                }
+                            ?>
+                        </td>
+
+                        <td style="font-weight:bold; color: 
+                            <?php 
+                                if ($order['payment_status'] == 'paid') {
+                                    echo 'green'; 
+                                } else if ($order['payment_status'] == 'cancelled') {
+                                    echo '#e74c3c';
+                                } else {
+                                    echo 'orange'; 
+                                }
+                            ?>;">
+                            <?= ucfirst($order['payment_status']); ?>
+                        </td>
+
                         <td><?= ucfirst($order['status']); ?></td>
+                        
                         <td>
                            <form action="" method="POST">
                               <input type="hidden" name="order_id" value="<?= $order['order_id']; ?>">
                               <select name="status">
                                  <?php
-                                 $statuses = ['pending', 'processing', 'completed', 'cancelled'];
+                                 $statuses = ['pending', 'completed', 'cancelled'];
                                  foreach ($statuses as $s):
                                     ?>
                                     <option value="<?= $s; ?>" <?= $order['status'] === $s ? 'selected' : ''; ?>>

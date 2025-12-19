@@ -18,9 +18,14 @@ auth("customer", "admin");
 
 <body>
 
-
    <section class="orders">
 
+      <?php 
+      // Fetch any type of message 
+      $msg = temp('error') ?? temp('success') ?? temp('info');
+      ?>
+      
+      <div id="info"><?= $msg ?></div>
       <div class="heading">
          <h1><span>My Orders</span></h1>
       </div>
@@ -75,15 +80,15 @@ auth("customer", "admin");
                   </a>
 
                   <p class="status" style="background-color: 
-            <?php
-            if ($fetch_order['status'] == 'completed') {
-               echo 'green';
-            } else if ($fetch_order['status'] == 'cancelled') {
-               echo '#ff6b6b';
-            } else {
-               echo 'orange';
-            }
-            ?>">
+                  <?php
+                  if ($fetch_order['status'] == 'completed') {
+                     echo 'green';
+                  } else if ($fetch_order['status'] == 'cancelled') {
+                     echo '#ff6b6b';
+                  } else {
+                     echo 'orange';
+                  }
+                  ?>">
                      <?= ucfirst($fetch_order['status']); ?>
                   </p>
                </div>

@@ -1,4 +1,6 @@
 <?php
+ob_start();
+
 include '../header.php';
 
 // --- FETCH ALL CATEGORIES FOR FILTER ---
@@ -39,23 +41,13 @@ if ($max_price !== '' && is_numeric($max_price)) {
 $select_products = $conn->prepare($sql);
 $select_products->execute($params);
 
-// Handle add to cart
+// --- HANDLE ADD TO CART ---
 if (isset($_POST['add_to_cart'])) {
     if (!isset($_SESSION['user_id']) || empty($_SESSION['user_id'])) {
-        echo "
-        <script>
-         document.addEventListener('DOMContentLoaded', function() {
-            swal({
-               title: 'Login Required',
-               text: 'Please log in to add items to your cart.',
-               icon: 'warning',
-               buttons: {
-                  ok : 'OK',
-               }
-            })
-         });
-      </script>
-        ";
+        // Not logged in: Set warning message and refresh page
+        temp('warning', 'Please log in to add items to your cart.');
+        header("Location: " . $_SERVER['REQUEST_URI']);
+        exit;
     } else {
 
         $user_id = $_SESSION['user_id'];
@@ -80,12 +72,19 @@ if (isset($_POST['add_to_cart'])) {
         $verify_item->execute([$cart_id, $product_id]);
 
         if ($verify_item->rowCount() > 0) {
-            $warning_msg[] = 'Already added to cart!';
+            //  Case 1: Already in cart (Warning)
+            temp('warning', 'Product is already in your cart!');
         } else {
+            //  Case 2: Added successfully (Success)
             $insert_item = $conn->prepare("INSERT INTO cart_items (cart_id, product_id, quantity) VALUES (?, ?, ?)");
             $insert_item->execute([$cart_id, $product_id, $qty]);
-            $success_msg[] = 'Added to cart!';
+            
+            temp('success', 'Product added to cart successfully!');
         }
+        
+        //  Refresh page (With ob_start, this line won't error now)
+        header("Location: " . $_SERVER['REQUEST_URI']);
+        exit;
     }
 }
 ?>
@@ -111,7 +110,6 @@ if (isset($_POST['add_to_cart'])) {
             <h1><span>Products</span></h1>
         </div>
 
-        <!-- SEARCH + CATEGORY + PRICE -->
         <form class="search-bar" method="GET" action="">
             <?= html_search('search', $search_query ?? '', "placeholder='Search products...' id='search-input'") ?>
             <?= html_select( 'category', array_combine($categories, $categories), 'All', "id='category-select'", $selected_category ?? '') ?>
@@ -126,25 +124,24 @@ if (isset($_POST['add_to_cart'])) {
             if ($select_products->rowCount() > 0) {
                 while ($fetch_product = $select_products->fetch(PDO::FETCH_ASSOC)) {
                     ?>
-                    <a style="text-decoration: none;"
-                        href="productDESC.php?product_id=<?= htmlspecialchars($fetch_product['product_id']); ?> ">
-                        <form action="" method="POST" class="box">
-                            <div class="image-container">
-                                <img src="<?= BASE_URL ?>images/products/<?= htmlspecialchars($fetch_product['product_image']); ?>"
-                                    class="image" alt="">
-                            </div>
-                            <div class="product-info">
+                    <form action="" method="POST" class="box">
+                        <a href="productDESC.php?product_id=<?= htmlspecialchars($fetch_product['product_id']); ?>" class="image-container">
+                            <img src="<?= BASE_URL ?>images/products/<?= htmlspecialchars($fetch_product['product_image']); ?>" class="image" alt="">
+                        </a>
+                        
+                        <div class="product-info">
+                            <a href="productDESC.php?product_id=<?= htmlspecialchars($fetch_product['product_id']); ?>" style="text-decoration:none; color:inherit;">
                                 <h3 class="name"><?= htmlspecialchars($fetch_product['name']); ?></h3>
-                            </div>
-                            <div class="price-container">
-                                <p class="price">RM <?= htmlspecialchars($fetch_product['price']); ?></p>
-                                <input type="hidden" name="product_id"
-                                    value="<?= htmlspecialchars($fetch_product['product_id']); ?>">
-                                <input type="hidden" name="qty" value="1">
-                            </div>
-                            <input type="submit" name="add_to_cart" value="ADD TO CART" class="cart-btn">
-                        </form>
-                    </a>
+                            </a>
+                        </div>
+
+                        <div class="price-container">
+                            <p class="price">RM <?= htmlspecialchars($fetch_product['price']); ?></p>
+                            <input type="hidden" name="product_id" value="<?= htmlspecialchars($fetch_product['product_id']); ?>">
+                            <input type="hidden" name="qty" value="1">
+                        </div>
+                        <input type="submit" name="add_to_cart" value="ADD TO CART" class="cart-btn">
+                    </form>
                     <?php
                 }
             } else {
@@ -158,6 +155,31 @@ if (isset($_POST['add_to_cart'])) {
     <script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/2.1.2/sweetalert.min.js"></script>
     <script src="<?= BASE_URL ?>js/product-search.js"></script>
 
-</body>
+    <?php if ($msg = temp('success')): ?>
+        <script>
+            swal({
+                title: "Success",
+                text: "<?= $msg ?>",
+                icon: "success",
+                button: "OK",
+            });
+        </script>
+    <?php endif; ?>
 
+    <?php if ($msg = temp('warning')): ?>
+        <script>
+            swal({
+                title: "Warning",
+                text: "<?= $msg ?>",
+                icon: "warning",
+                button: "OK",
+            });
+        </script>
+    <?php endif; ?>
+
+</body>
 </html>
+
+<?php 
+ob_end_flush(); 
+?>

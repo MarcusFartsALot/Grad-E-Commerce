@@ -134,39 +134,58 @@ h1 span {
     transition: 0.4s;
 }
 
-@media (max-width:991px) {
 
+#info {
+    position: fixed;
+    color: #fff;
+    background: #333; 
+    border: 1px solid #333;
+    border-radius: 5px;
+    padding: 15px 30px;
+    left: 50%;
+    transform: translateX(-50%); 
+    top: -100px;     
+    opacity: 1;
+    z-index: 10000;        
+    font-weight: bold;
+    text-align: center;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+}
+
+#info:not(:empty) {
+    animation: fade 4s; 
+}
+
+@keyframes fade {
+    0% { top: -100px; opacity: 0; }
+    10% { top: 100px; opacity: 1; }   
+    80% { top: 100px; opacity: 1; }   
+    100% { top: -100px; opacity: 0; } 
+}
+
+@media (max-width:991px) {
     html {
         font-size: 55%;
     }
-
 }
 
 @media (max-width:768px) {
-
     #menu-btn {
         display: inline-block;
     }
-
-
 }
 
 @media (max-width:450px) {
-
     html {
         font-size: 50%;
     }
-
     .heading {
         font-size: 2.5rem;
     }
-
     .products .box-container {
         grid-template-columns: 1fr;
     }
-
     .orders .box-container {
         grid-template-columns: 1fr;
     }
-
 }

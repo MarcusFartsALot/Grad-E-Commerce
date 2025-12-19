@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 01, 2025 at 02:26 PM
+-- Generation Time: Dec 19, 2025 at 09:21 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.0.30
 
@@ -87,28 +87,24 @@ CREATE TABLE `cart_items` (
 CREATE TABLE `orders` (
   `order_id` int(11) NOT NULL,
   `user_id` int(11) NOT NULL,
+  `name` varchar(100) NOT NULL,
+  `number` varchar(20) NOT NULL,
+  `email` varchar(100) NOT NULL,
   `address` text DEFAULT NULL,
   `order_date` datetime DEFAULT current_timestamp(),
   `total_amount` decimal(10,2) NOT NULL,
-  `status` enum('pending','processing','completed','cancelled') DEFAULT 'pending'
+  `status` enum('pending','processing','completed','cancelled') DEFAULT 'pending',
+  `payment_method` varchar(50) NOT NULL DEFAULT 'cod',
+  `payment_status` varchar(20) NOT NULL DEFAULT 'pending'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `orders`
 --
 
-INSERT INTO `orders` (`order_id`, `user_id`, `address`, `order_date`, `total_amount`, `status`) VALUES
-(2, 3, NULL, '2025-10-21 00:55:10', 30.99, 'cancelled'),
-(3, 3, NULL, '2025-10-25 00:34:49', 180.53, 'pending'),
-(4, 3, NULL, '2025-11-14 10:33:08', 10.99, 'pending'),
-(5, 3, NULL, '2025-11-27 21:35:56', 2.00, 'processing'),
-(6, 1, NULL, '2025-11-30 20:52:15', 300.00, 'pending'),
-(17, 1, NULL, '2025-11-30 22:39:33', 100.00, 'pending'),
-(18, 1, NULL, '2025-11-30 22:40:49', 200.00, 'pending'),
-(19, 1, NULL, '2025-11-30 22:42:58', 200.00, 'pending'),
-(20, 3, NULL, '2025-11-30 22:57:35', 100.00, 'pending'),
-(21, 5, NULL, '2025-12-01 12:37:52', 100.00, 'completed'),
-(22, 1, NULL, '2025-12-01 21:08:15', 800.00, 'pending');
+INSERT INTO `orders` (`order_id`, `user_id`, `name`, `number`, `email`, `address`, `order_date`, `total_amount`, `status`, `payment_method`, `payment_status`) VALUES
+(50, 1, 'vellan', '0123456789', 'vellan@gmail.com', 'Kuala Lumpur, KL, asdf, KL, Malaysia, 789456', '2025-12-20 04:16:37', 500.00, 'completed', 'cod', 'paid'),
+(51, 1, 'vellan', '0123456789', 'vellan@gmail.com', 'Kuala Lumpur, KL, KL, KL, Malaysia, 7987', '2025-12-20 04:17:00', 800.00, 'completed', 'stripe', 'paid');
 
 -- --------------------------------------------------------
 
@@ -129,16 +125,12 @@ CREATE TABLE `order_items` (
 --
 
 INSERT INTO `order_items` (`order_item_id`, `order_id`, `product_id`, `quantity`, `subtotal`) VALUES
-(8, 6, 14, 3, 300.00),
-(19, 17, 14, 1, 100.00),
-(20, 18, 15, 1, 200.00),
-(21, 19, 15, 1, 200.00),
-(22, 20, 14, 1, 100.00),
-(23, 21, 14, 1, 100.00),
-(24, 22, 15, 1, 200.00),
-(25, 22, 18, 1, 300.00),
-(26, 22, 12, 1, 100.00),
-(27, 22, 13, 2, 200.00);
+(93, 50, 12, 1, 100.00),
+(94, 50, 20, 1, 300.00),
+(95, 50, 14, 1, 100.00),
+(96, 51, 15, 1, 200.00),
+(97, 51, 19, 1, 300.00),
+(98, 51, 18, 1, 300.00);
 
 -- --------------------------------------------------------
 
@@ -176,8 +168,7 @@ INSERT INTO `products` (`product_id`, `name`, `category`, `description`, `price`
 (25, 'dw1qa', 'Flowers', 'praga boi', 20.00, 45, 'active', '2025-12-01 10:45:35', 'prod_692d014fcad8f9.75325285.png'),
 (26, 'praga', 'Hats', 'nigga', 20.00, 45, 'active', '2025-12-01 10:53:37', 'prod_692d0331436745.09681248.jpg'),
 (27, 'bingxian', 'Flowers', 'praga boi', 20.00, 45, 'active', '2025-12-01 10:55:25', 'prod_692d039da86547.04684469.jpg'),
-(29, 'bingxian', 'Flowers', 'praga boi', 20.00, 20, 'active', '2025-12-01 11:07:23', 'prod_692d066b120715.22979806.jpg'),
-(30, 'flower', 'Flowers', 'praga boi', 1000.00, 45, 'active', '2025-12-01 12:58:05', 'prod_692d205d307aa0.92371604.jpg');
+(29, 'bingxian', 'Flowers', 'praga boi', 20.00, 20, 'active', '2025-12-01 11:07:23', 'prod_692d066b120715.22979806.jpg');
 
 -- --------------------------------------------------------
 
@@ -230,8 +221,7 @@ INSERT INTO `product_images` (`image_id`, `product_id`, `file_name`, `created_at
 (93, 25, 'prod_692d014fcad8f9.75325285.png', '2025-12-01 02:45:35'),
 (94, 26, 'prod_692d0331436745.09681248.jpg', '2025-12-01 02:53:37'),
 (95, 27, 'prod_692d039da86547.04684469.jpg', '2025-12-01 02:55:26'),
-(97, 29, 'prod_692d066b120715.22979806.jpg', '2025-12-01 03:07:23'),
-(98, 30, 'prod_692d205d307aa0.92371604.jpg', '2025-12-01 04:58:05');
+(97, 29, 'prod_692d066b120715.22979806.jpg', '2025-12-01 03:07:23');
 
 -- --------------------------------------------------------
 
@@ -258,9 +248,9 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`user_id`, `username`, `password`, `gmail`, `phone`, `role`, `created_at`, `profile_image`, `verified`, `verification_token`, `reset_token`) VALUES
-(1, 'vellan', '$2y$10$kRl27mBeXgqDJ0we6/P31etcM7BOOOZzVotpIMdAcrU105rgW2m3S', 'vellan@gmail.com', '0123456789', 'admin', '2025-10-10 21:56:33', 'vellan.jpg', 0, NULL, NULL),
-(3, 'customer01', '$2y$10$Oc3WZPHCmVm.z4GWERL86./yj.Y4lD8MCAixcYBvbtqMsjknYThD.', 'bing@gmail.com', '0171234567', 'customer', '2025-10-10 21:57:04', '', 0, NULL, NULL),
-(5, 'marcusfartsalot', '$2y$10$xC/nJiakvIrWNpABKHylGeMgq7kRQi0XZDHfwO1nniNxQlMCy.68m', 'marcus@gmail.com', '0171234567', 'customer', '2025-12-01 12:10:37', 'user_692d153d9ff5e7.88801598.jpg', 0, NULL, NULL);
+(1, 'vellan', '$2y$10$kRl27mBeXgqDJ0we6/P31etcM7BOOOZzVotpIMdAcrU105rgW2m3S', 'vellan@gmail.com', '0123456789', 'admin', '2025-10-10 21:56:33', 'vellan.jpg', 1, NULL, NULL),
+(3, 'customer01', '$2y$10$Oc3WZPHCmVm.z4GWERL86./yj.Y4lD8MCAixcYBvbtqMsjknYThD.', 'bing@gmail.com', '0171234567', 'customer', '2025-10-10 21:57:04', '', 1, NULL, NULL),
+(5, 'marcusfartsalot', '$2y$10$xC/nJiakvIrWNpABKHylGeMgq7kRQi0XZDHfwO1nniNxQlMCy.68m', 'marcus@gmail.com', '0171234567', 'customer', '2025-12-01 12:10:37', 'user_692d153d9ff5e7.88801598.jpg', 1, NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -354,7 +344,92 @@ INSERT INTO `user_actions` (`action_id`, `user_id`, `action_type`, `description`
 (71, 1, 'delete', 'Deleted user ID: 2', '2025-12-01 11:56:23'),
 (72, 5, 'Place Order', 'User placed an order', '2025-12-01 12:37:52'),
 (73, 1, 'add', 'Added new product ID: 30', '2025-12-01 12:58:05'),
-(74, 1, 'Place Order', 'User placed an order', '2025-12-01 21:08:15');
+(74, 1, 'Place Order', 'User placed an order', '2025-12-01 21:08:15'),
+(75, 1, 'place_order', 'Placed Order #23 via stripe', '2025-12-19 05:04:22'),
+(76, 1, 'Update Order', 'Updated order ID: 23 to status: completed', '2025-12-19 05:07:28'),
+(77, 1, 'Update Order', 'Updated order ID: 23 to status: completed', '2025-12-19 13:13:16'),
+(78, 3, 'place_order', 'Placed Order #24 via stripe', '2025-12-19 15:02:58'),
+(79, 3, 'place_order', 'Placed Order #25 via cod', '2025-12-19 16:41:42'),
+(80, 3, 'place_order', 'Placed Order #26 via cod', '2025-12-19 18:10:23'),
+(81, 3, 'place_order', 'Placed Order #27 via stripe', '2025-12-19 18:12:43'),
+(82, 3, 'place_order', 'Placed Order #28 via stripe', '2025-12-19 18:25:13'),
+(83, 3, 'place_order', 'Placed Order #29 via cod', '2025-12-19 21:18:00'),
+(84, 3, 'place_order', 'Placed Order #30 via stripe', '2025-12-19 21:20:33'),
+(85, 3, 'place_order', 'Placed Order #31 via cod', '2025-12-19 21:27:06'),
+(86, 1, 'Update Order', 'Updated order ID: 22 to status: cancelled', '2025-12-19 21:29:51'),
+(87, 1, 'Update Order', 'Updated order ID: 22 to status: completed', '2025-12-19 21:37:47'),
+(88, 1, 'place_order', 'Placed Order #32 via cod', '2025-12-19 21:44:17'),
+(89, 1, 'Update Order', 'Updated order ID: 31 to status: completed', '2025-12-19 21:44:45'),
+(90, 1, 'place_order', 'Placed Order #33 via cod', '2025-12-19 21:50:48'),
+(91, 1, 'delete', 'Deleted product ID: ', '2025-12-19 21:52:46'),
+(92, 1, 'place_order', 'Placed Order #34 via cod', '2025-12-19 21:53:43'),
+(93, 1, 'place_order', 'Placed Order #35 via cod', '2025-12-19 21:55:31'),
+(94, 1, 'place_order', 'Placed Order #36 via stripe', '2025-12-19 21:55:56'),
+(95, 1, 'Update Order', 'Updated order ID: 36 to status: completed', '2025-12-19 22:44:12'),
+(96, 1, 'Update Order', 'Updated order ID: 36 to status: completed', '2025-12-19 22:44:40'),
+(97, 1, 'Update Order', 'Updated order ID: 36 to status: processing', '2025-12-19 22:44:51'),
+(98, 1, 'Update Order', 'Updated order ID: 36 to status: pending', '2025-12-19 22:44:59'),
+(99, 1, 'Update Order', 'Updated order ID: 36 to status: completed', '2025-12-19 22:46:02'),
+(100, 1, 'place_order', 'Placed Order #37 via stripe', '2025-12-19 22:53:45'),
+(101, 1, 'place_order', 'Placed Order #38 via stripe', '2025-12-19 22:59:43'),
+(102, 1, 'place_order', 'Placed Order #39 via cod', '2025-12-19 23:05:33'),
+(103, 1, 'place_order', 'Placed Order #40 via stripe', '2025-12-19 23:07:57'),
+(104, 1, 'place_order', 'Placed Order #41 via stripe', '2025-12-19 23:08:39'),
+(105, 1, 'Update Order', 'Updated order ID: 39 to status: completed', '2025-12-20 01:03:36'),
+(106, 1, 'Update Order', 'Updated order ID: 40 to status: completed', '2025-12-20 01:03:48'),
+(107, 1, 'Update Order', 'Updated order ID: 39 to status: pending', '2025-12-20 01:04:27'),
+(108, 1, 'Update Order', 'Updated order ID: 39 to status: pending', '2025-12-20 01:06:54'),
+(109, 1, 'Update Order', 'Updated order ID: 39 to status: cancelled', '2025-12-20 01:07:39'),
+(110, 1, 'Update Order', 'Updated order ID: 39 to status: cancelled', '2025-12-20 01:08:46'),
+(111, 1, 'Update Order', 'Updated order ID: 39 to status: cancelled', '2025-12-20 01:09:20'),
+(112, 1, 'Update Order', 'Updated order ID: 41 to status: pending', '2025-12-20 01:09:56'),
+(113, 1, 'Update Order', 'Updated order ID: 41 to status: completed (Payment: paid)', '2025-12-20 01:12:38'),
+(114, 1, 'Update Order', 'Updated order ID: 41 to status: pending (Payment: paid)', '2025-12-20 01:12:44'),
+(115, 1, 'Update Order', 'Updated order ID: 39 to status: pending (Payment: pending)', '2025-12-20 01:12:50'),
+(116, 1, 'Update Order', 'Updated order ID: 39 to status: cancelled (Payment: cancelled)', '2025-12-20 01:12:52'),
+(117, 1, 'Update Order', 'Updated order ID: 41 to status: completed (Payment: paid)', '2025-12-20 01:12:54'),
+(118, 1, 'Update Order', 'Updated order ID: 41 to status: cancelled (Payment: cancelled)', '2025-12-20 01:12:55'),
+(119, 1, 'Update Order', 'Updated order ID: 41 to status: pending (Payment: paid)', '2025-12-20 01:12:58'),
+(120, 1, 'Update Order', 'Updated order ID: 39 to status: completed (Payment: paid)', '2025-12-20 01:13:00'),
+(121, 1, 'Update Order', 'Updated order ID: 40 to status: pending (Payment: paid)', '2025-12-20 01:13:02'),
+(122, 1, 'Update Order', 'Updated order ID: 38 to status: pending (Payment: paid)', '2025-12-20 01:13:06'),
+(123, 1, 'Update Order', 'Updated order ID: 39 to status: pending (Payment: pending)', '2025-12-20 01:13:10'),
+(124, 1, 'Update Order', 'Updated order ID: 40 to status: cancelled (Payment: cancelled)', '2025-12-20 01:13:12'),
+(125, 1, 'Update Order', 'Updated order ID: 38 to status: completed (Payment: paid)', '2025-12-20 01:21:01'),
+(126, 1, 'Update Order', 'Updated order ID: 38 to status: pending (Payment: paid)', '2025-12-20 01:21:03'),
+(127, 1, 'Update Order', 'Updated order ID: 38 to status: completed (Payment: paid)', '2025-12-20 01:21:10'),
+(128, 1, 'Update Order', 'Updated order ID: 41 to status: pending (Payment: paid)', '2025-12-20 01:42:58'),
+(129, 1, 'Update Order', 'Updated order ID: 41 to status: completed (Payment: paid)', '2025-12-20 02:08:04'),
+(130, 1, 'Update Order', 'Updated order ID: 40 to status: pending (Payment: paid)', '2025-12-20 02:09:23'),
+(131, 1, 'Update Order', 'Updated order ID: 39 to status: cancelled (Payment: cancelled)', '2025-12-20 02:09:24'),
+(132, 1, 'Update Order', 'Updated order ID: 39 to status: pending (Payment: pending)', '2025-12-20 02:09:26'),
+(133, 1, 'Update Order', 'Updated order ID: 41 to status: pending (Payment: paid)', '2025-12-20 02:39:31'),
+(134, 1, 'Update Order', 'Updated order ID: 40 to status: pending (Payment: paid)', '2025-12-20 02:39:33'),
+(135, 1, 'Update Order', 'Updated order ID: 39 to status: pending (Payment: pending)', '2025-12-20 02:39:34'),
+(136, 1, 'Update Order', 'Updated order ID: 38 to status: pending (Payment: paid)', '2025-12-20 02:39:35'),
+(137, 1, 'Update Order', 'Updated order ID: 38 to status: pending (Payment: paid)', '2025-12-20 02:56:39'),
+(138, 1, 'Update Order', 'Updated order ID: 39 to status: cancelled (Payment: cancelled)', '2025-12-20 02:56:40'),
+(139, 1, 'Update Order', 'Updated order ID: 39 to status: cancelled (Payment: cancelled)', '2025-12-20 02:56:40'),
+(140, 1, 'Update Order', 'Updated order ID: 39 to status: pending (Payment: pending)', '2025-12-20 02:56:41'),
+(141, 1, 'Update Order', 'Updated order ID: 40 to status: cancelled (Payment: cancelled)', '2025-12-20 02:56:42'),
+(142, 1, 'Update Order', 'Updated order ID: 40 to status: cancelled (Payment: cancelled)', '2025-12-20 02:56:42'),
+(143, 1, 'Update Order', 'Updated order ID: 40 to status: pending (Payment: paid)', '2025-12-20 02:56:43'),
+(144, 1, 'Update Order', 'Updated order ID: 41 to status: pending (Payment: paid)', '2025-12-20 02:56:45'),
+(145, 1, 'place_order', 'Placed Order #42 via cod', '2025-12-20 02:57:20'),
+(146, 1, 'Update Order', 'Updated order ID: 41 to status: completed (Payment: paid)', '2025-12-20 03:15:13'),
+(147, 1, 'Update Order', 'Updated order ID: 42 to status: completed (Payment: paid)', '2025-12-20 03:15:15'),
+(148, 1, 'place_order', 'Placed Order #43 via cod', '2025-12-20 03:39:23'),
+(149, 1, 'place_order', 'Placed Order #44 via stripe', '2025-12-20 03:39:54'),
+(150, 1, 'place_order', 'Placed Order #45 via stripe', '2025-12-20 03:46:57'),
+(151, 1, 'place_order', 'Placed Order #46 via stripe', '2025-12-20 03:50:00'),
+(152, 1, 'Update Order', 'Updated order ID: 45 to status: cancelled (Payment: cancelled)', '2025-12-20 03:50:52'),
+(153, 1, 'place_order', 'Placed Order #47 via stripe', '2025-12-20 03:51:55'),
+(154, 1, 'place_order', 'Placed Order #48 via stripe', '2025-12-20 03:56:42'),
+(155, 1, 'place_order', 'Placed Order #49 via stripe', '2025-12-20 03:59:24'),
+(156, 1, 'place_order', 'Placed Order #50 via cod', '2025-12-20 04:16:37'),
+(157, 1, 'place_order', 'Placed Order #51 via stripe', '2025-12-20 04:17:00'),
+(158, 1, 'Update Order', 'Updated order ID: 51 to status: completed (Payment: paid)', '2025-12-20 04:19:57'),
+(159, 1, 'Update Order', 'Updated order ID: 50 to status: completed (Payment: paid)', '2025-12-20 04:20:06');
 
 -- --------------------------------------------------------
 
@@ -368,6 +443,13 @@ CREATE TABLE `wishlist` (
   `product_id` int(11) NOT NULL,
   `added_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `wishlist`
+--
+
+INSERT INTO `wishlist` (`id`, `user_id`, `product_id`, `added_at`) VALUES
+(15, 1, 12, '2025-12-19 19:43:35');
 
 --
 -- Indexes for dumped tables
@@ -464,19 +546,19 @@ ALTER TABLE `carts`
 -- AUTO_INCREMENT for table `cart_items`
 --
 ALTER TABLE `cart_items`
-  MODIFY `cart_item_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=46;
+  MODIFY `cart_item_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=126;
 
 --
 -- AUTO_INCREMENT for table `orders`
 --
 ALTER TABLE `orders`
-  MODIFY `order_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=23;
+  MODIFY `order_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=52;
 
 --
 -- AUTO_INCREMENT for table `order_items`
 --
 ALTER TABLE `order_items`
-  MODIFY `order_item_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=28;
+  MODIFY `order_item_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=99;
 
 --
 -- AUTO_INCREMENT for table `products`
@@ -500,13 +582,13 @@ ALTER TABLE `users`
 -- AUTO_INCREMENT for table `user_actions`
 --
 ALTER TABLE `user_actions`
-  MODIFY `action_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=75;
+  MODIFY `action_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=160;
 
 --
 -- AUTO_INCREMENT for table `wishlist`
 --
 ALTER TABLE `wishlist`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=16;
 
 --
 -- Constraints for dumped tables

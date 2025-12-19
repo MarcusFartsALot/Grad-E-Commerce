@@ -236,7 +236,7 @@ if (isset($_SESSION['user_id'])) {
                   </div>
                   <div class="summary-line total">
                      <span>Total Cost</span>
-                     <span>RM<?= number_format($grand_total + 5.00, 2); ?></span>
+                     <span>RM<?= number_format($grand_total, 2); ?></span>
                   </div>
                </div>
                <a href="checkout.php" class="checkout-btn">Checkout</a>
