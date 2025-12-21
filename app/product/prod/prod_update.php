@@ -253,7 +253,7 @@ if (isset($_POST['update'])) {
                     <label>CURRENT PROFILE IMAGE</label>
                     <div class="image-container">
                         <?php foreach ($images as $i => $img): ?>
-                            <img src="../prod/images/<?= $img['file_name'] ?>">
+                            <img src="../../images/products/<?= $img['file_name'] ?>">
                         <?php endforeach; ?>
                     </div>
                 </div>
