@@ -123,7 +123,6 @@ if (isset($_POST['delete'])) {
    <link rel="stylesheet" href="<?= BASE_URL ?>css/crud_product.css">
    <link rel="stylesheet" href="<?= BASE_URL ?>css/pager.css">
    <link rel="stylesheet" href="<?= BASE_URL ?>css/search.css">
-   <!-- 新增：排序图标样式（升序▴/降序▾） -->
    <style>
       .table th a {
          display: block;
@@ -164,48 +163,41 @@ if (isset($_POST['delete'])) {
             <?= $p->count ?> of <?= $p->item_count ?> product(s) |
             Page <?= $p->page ?> of <?= $p->page_count ?>
          </p>
-         <table class="table"> <!-- 新增：添加 .table 类用于排序样式 -->
+         <table class="table">
             <thead>
                <tr>
-                  <!-- 固定不可排序：第1列 No. -->
                   <th>No.</th>
 
-                     <!-- 可排序：第2列 Product ID -->
-                     <?php
-                     $sort_fields_step1 = ['product_id' => 'Product ID'];
-                     $href_params = "name=$name&category=$category&min_price=$min_price&max_price=$max_price&page=$page";
-                     table_headers($sort_fields_step1, $sort, $dir, $href_params);
-                     ?>
+                  <?php
+                  $sort_fields_step1 = ['product_id' => 'Product ID'];
+                  $href_params = "name=$name&category=$category&min_price=$min_price&max_price=$max_price&page=$page";
+                  table_headers($sort_fields_step1, $sort, $dir, $href_params);
+                  ?>
 
-                     <!-- 固定不可排序：第3列 Product Image -->
-                     <th>Product Image</th>
+                  <th>Product Image</th>
 
-                     <!-- 可排序：第4列 Name、第5列 Category -->
-                     <?php
-                     $sort_fields_step2 = [
-                        'name' => 'Name',
-                        'category' => 'Category'
-                     ];
-                     table_headers($sort_fields_step2, $sort, $dir, $href_params);
-                     ?>
+                  <?php
+                  $sort_fields_step2 = [
+                     'name' => 'Name',
+                     'category' => 'Category'
+                  ];
+                  table_headers($sort_fields_step2, $sort, $dir, $href_params);
+                  ?>
 
-                     <!-- 固定不可排序：第6列 Description -->
-                     <th>Description</th>
+                  <th>Description</th>
 
-                        <!-- 可排序：第7列 Price、第8列 Stock、第9列 Status、第10列 Created At -->
-                        <?php
-                        $sort_fields_step3 = [
-                           'price' => 'Price',
-                           'stock' => 'Stock',
-                           'status' => 'Status',
-                           'created_at' => 'Created At'
-                        ];
-                        table_headers($sort_fields_step3, $sort, $dir, $href_params);
-                        ?>
+                  <?php
+                  $sort_fields_step3 = [
+                     'price' => 'Price',
+                     'stock' => 'Stock',
+                     'status' => 'Status',
+                     'created_at' => 'Created At'
+                  ];
+                  table_headers($sort_fields_step3, $sort, $dir, $href_params);
+                  ?>
 
-                        <!-- 固定不可排序：第11列 Update、第12列 Delete -->
-                        <th>Update</th>
-                        <th>Delete</th>
+                  <th>Update</th>
+                  <th>Delete</th>
                </tr>
             </thead>
             <tbody>
@@ -245,7 +237,6 @@ if (isset($_POST['delete'])) {
                <?php endforeach; ?>
             </tbody>
          </table>
-         <!-- 关键修改：分页链接保留排序参数，确保分页后排序不重置 -->
          <?= $p->html("name=$name&category=$category&min_price=$min_price&max_price=$max_price&sort=$sort&dir=$dir") ?>
       </div>
    </section>
