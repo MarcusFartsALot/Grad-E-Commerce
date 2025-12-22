@@ -114,11 +114,7 @@ textarea#_message {
 
 #home-contact-section {
     padding: 120px 0;
-    background: linear-gradient(
-        180deg,
-        #0f0f0f 0%,
-        #151515 100%
-    );
+    background: #111;
 }
 
 #whole {
