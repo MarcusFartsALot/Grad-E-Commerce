@@ -166,7 +166,7 @@ if (isset($_POST['update'])) {
 
             // LOG ADMIN ACTION
             $log = $conn->prepare("
-                INSERT INTO admin_actions (user_id, action_type, description)
+                INSERT INTO user_actions (user_id, action_type, description)
                 VALUES (?, 'update', ?)
             ");
             $log->execute([$admin_id, 'Updated product ID: ' . $product_id]);
