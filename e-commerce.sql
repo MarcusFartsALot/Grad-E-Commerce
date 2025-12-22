@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 19, 2025 at 09:21 PM
+-- Generation Time: Dec 22, 2025 at 10:47 AM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.0.30
 
@@ -41,8 +41,9 @@ CREATE TABLE `banners` (
 --
 
 INSERT INTO `banners` (`banner_id`, `image_path`, `title`, `status`, `created_at`, `user_id`) VALUES
-(4, '1761029748_bingxianbf.jpg', NULL, 'on', '2025-10-21 14:55:48', 1),
-(5, '1761029756_vellan.jpg', NULL, 'on', '2025-10-21 14:55:56', 1);
+(6, '1766395402_main IMG.jpeg', NULL, 'on', '2025-12-22 17:23:22', 1),
+(7, '1766395548_HD Graduation Wallpaper Full Pictures.jpg', NULL, 'on', '2025-12-22 17:25:48', 1),
+(8, '1766395552_CAP_SKY.jpeg', NULL, 'on', '2025-12-22 17:25:52', 1);
 
 -- --------------------------------------------------------
 
@@ -104,7 +105,8 @@ CREATE TABLE `orders` (
 
 INSERT INTO `orders` (`order_id`, `user_id`, `name`, `number`, `email`, `address`, `order_date`, `total_amount`, `status`, `payment_method`, `payment_status`) VALUES
 (50, 1, 'vellan', '0123456789', 'vellan@gmail.com', 'Kuala Lumpur, KL, asdf, KL, Malaysia, 789456', '2025-12-20 04:16:37', 500.00, 'completed', 'cod', 'paid'),
-(51, 1, 'vellan', '0123456789', 'vellan@gmail.com', 'Kuala Lumpur, KL, KL, KL, Malaysia, 7987', '2025-12-20 04:17:00', 800.00, 'completed', 'stripe', 'paid');
+(51, 1, 'vellan', '0123456789', 'vellan@gmail.com', 'Kuala Lumpur, KL, KL, KL, Malaysia, 7987', '2025-12-20 04:17:00', 800.00, 'completed', 'stripe', 'paid'),
+(52, 1, 'vellan', '0123456789', 'vellan@gmail.com', '123, 123, 123, 123, Malaysia, 123', '2025-12-22 17:17:24', 200.00, 'pending', 'cod', 'pending');
 
 -- --------------------------------------------------------
 
@@ -126,11 +128,11 @@ CREATE TABLE `order_items` (
 
 INSERT INTO `order_items` (`order_item_id`, `order_id`, `product_id`, `quantity`, `subtotal`) VALUES
 (93, 50, 12, 1, 100.00),
-(94, 50, 20, 1, 300.00),
 (95, 50, 14, 1, 100.00),
 (96, 51, 15, 1, 200.00),
 (97, 51, 19, 1, 300.00),
-(98, 51, 18, 1, 300.00);
+(98, 51, 18, 1, 300.00),
+(99, 52, 15, 1, 200.00);
 
 -- --------------------------------------------------------
 
@@ -155,20 +157,21 @@ CREATE TABLE `products` (
 --
 
 INSERT INTO `products` (`product_id`, `name`, `category`, `description`, `price`, `stock`, `status`, `created_at`, `product_image`) VALUES
-(12, 'Flower1', 'Flowers', 'flowerflowerflowerflowerflowerflowerflowerflower', 100.00, 100, 'active', '2025-11-27 22:09:15', 'prod_69285b8b67d627.78288272.webp'),
-(13, 'Flower2', 'Flowers', 'flowerflowerflowerflowerflowerflowerflowerflower', 100.00, 100, 'active', '2025-11-27 22:09:24', 'prod_69285b9464c952.05396823.webp'),
-(14, 'Flower3', 'Flowers', 'flowerflowerflowerflowerflowerflowerflowerflower', 100.00, 100, 'active', '2025-11-27 22:09:33', 'prod_69285b9d8e1c47.95967477.webp'),
-(15, 'Gown1', 'GraduationGown', 'GownGownGownGownGownGownGownGownGownGownGownGown', 200.00, 200, 'active', '2025-11-27 22:13:49', 'prod_69285c9d76b038.13222898.jpg'),
-(16, 'Gown2', 'GraduationGown', 'GownGownGownGownGownGownGownGownGownGownGownGown', 200.00, 200, 'active', '2025-11-27 22:13:58', 'prod_69285ca6bdc2c0.15099673.jpg'),
-(17, 'Gown3', 'GraduationGown', 'GownGownGownGownGownGownGownGownGownGownGownGown', 200.00, 200, 'active', '2025-11-27 22:14:06', 'prod_69285caeb680a2.77952171.jpg'),
-(18, 'Dolls1', 'Dolls', 'DollsDollsDollsDollsDollsDollsDolls', 300.00, 300, 'active', '2025-11-27 22:18:36', 'prod_69285dbce2e7a9.66858190.jpg'),
-(19, 'Dolls2', 'Dolls', 'DollsDollsDollsDollsDollsDollsDolls', 300.00, 300, 'active', '2025-11-27 22:19:04', 'prod_69285dd83091d5.07450091.jpg'),
-(20, 'Dolls3', 'Dolls', 'DollsDollsDollsDollsDollsDollsDolls', 300.00, 300, 'active', '2025-11-27 22:19:25', 'prod_69285ded6d0a18.52698778.jpg'),
-(21, 'praga', 'Flowers', 'praga boi', 20.00, 20, 'active', '2025-11-30 22:48:18', 'prod_692c5932d3b8d3.82176103.png'),
-(25, 'dw1qa', 'Flowers', 'praga boi', 20.00, 45, 'active', '2025-12-01 10:45:35', 'prod_692d014fcad8f9.75325285.png'),
-(26, 'praga', 'Hats', 'nigga', 20.00, 45, 'active', '2025-12-01 10:53:37', 'prod_692d0331436745.09681248.jpg'),
-(27, 'bingxian', 'Flowers', 'praga boi', 20.00, 45, 'active', '2025-12-01 10:55:25', 'prod_692d039da86547.04684469.jpg'),
-(29, 'bingxian', 'Flowers', 'praga boi', 20.00, 20, 'active', '2025-12-01 11:07:23', 'prod_692d066b120715.22979806.jpg');
+(12, 'Flower1', 'Flowers', 'Handmade crochet sunflowers featuring bright yellow petals and adorable smiley faces. A cheerful, everlasting bouquet that never wilts.', 110.00, 100, 'active', '2025-11-27 22:09:15', 'prod_69285b8b67d627.78288272.webp'),
+(13, 'Flower2', 'Flowers', 'Brighten your home with these handcrafted crochet sunflowers. Featuring a playful smiley design and soft yarn petals, they bring a touch of sunshine to any desk or shelf.', 100.00, 100, 'active', '2025-11-27 22:09:24', 'prod_69285b9464c952.05396823.webp'),
+(14, 'Flower3', 'Flowers', 'A charming blend of classic and whimsical crochet sunflowers. Whether with a friendly smile or a textured center, these handmade blooms are a delightful gift for any occasion.', 100.00, 100, 'active', '2025-11-27 22:09:33', 'prod_69285b9d8e1c47.95967477.webp'),
+(15, 'Gown1', 'GraduationGown', 'A high-quality matte graduation gown paired with a matching square academic cap and tassel', 200.00, 200, 'active', '2025-11-27 22:13:49', 'prod_69285c9d76b038.13222898.jpg'),
+(16, 'Gown2', 'GraduationGown', 'A high-quality matte graduation red and yellow gown paired with a matching square academic cap ', 200.00, 200, 'active', '2025-11-27 22:13:58', 'prod_69285ca6bdc2c0.15099673.jpg'),
+(17, 'Gown3', 'GraduationGown', 'A timeless academic ensemble featuring a high-quality matte gown, a matching square mortarboard cap, and a long-hanging tassel.', 200.00, 200, 'active', '2025-11-27 22:14:06', 'prod_69285caeb680a2.77952171.jpg'),
+(18, 'Dolls1', 'Dolls', 'An adorable plush teddy bear dressed in a miniature graduation cap and gown, complete with round glasses', 300.00, 300, 'active', '2025-11-27 22:18:36', 'prod_69285dbce2e7a9.66858190.jpg'),
+(19, 'Dolls2', 'Dolls', 'A soft, cuddly panda featuring a graduation cap with a yellow tassel and a decorative \"Congratulations\" neck scarf.', 300.00, 300, 'active', '2025-11-27 22:19:04', 'prod_69285dd83091d5.07450091.jpg'),
+(32, 'Dolls3', 'Dolls', 'A soft, cuddly penguin featuring a graduation cap with a yellow tassel and a decorative &#34;Congratulations&#34; neck scarf.', 111.00, 11, 'active', '2025-12-22 16:46:13', 'prod_694905962f9942.77662798.jpg'),
+(33, 'Graduation Scroll 1', 'GraduationScroll', 'A beautifully aged, vintage-style paper scroll tied with a classic brown ribbon, perfect for certificates or personal messages', 30.00, 300, 'active', '2025-12-22 16:53:28', 'prod_69490708605c06.96321332.jpg'),
+(34, 'Graduation Scroll 2', 'GraduationScroll', 'Celebrate your milestones with this classic vellum scroll. Featuring an ornate border and a hand-tied black satin ribbon, it’s the perfect symbol of academic or professional achievement.', 30.00, 300, 'active', '2025-12-22 16:56:10', 'prod_694907aa60c336.37645771.jpg'),
+(35, 'Graduation Scroll 3', 'GraduationScroll', 'Create a lasting impression with this premium blank scroll paper. Featuring natural wooden rods and an elegant brown ribbon bow, it offers a vintage, professional look for any special message.', 30.00, 300, 'active', '2025-12-22 16:57:28', 'prod_694907f8733db2.45806795.jpg'),
+(36, 'Hats 1', 'Hats', 'Celebrate your achievement in style with this royal blue mortarboard. Made from durable 100% polyester, it features an adjustable fit and a commemorative 2025 gold year charm.', 50.00, 400, 'active', '2025-12-22 16:59:08', 'prod_6949085c57a160.39750210.jpg'),
+(37, 'Hats 2', 'Hats', 'Celebrate your achievement in style with this Black mortarboard. Made from durable 100% polyester, it features an adjustable fit and a commemorative 2025 gold year charm.', 50.00, 400, 'active', '2025-12-22 17:01:59', 'prod_6949090730f7d4.73261867.jpg'),
+(38, 'Hats 3', 'Flowers', 'Celebrate your achievement in style with this White mortarboard. Made from durable 100% polyester, it features an adjustable fit and a commemorative 2025 gold year charm.', 50.00, 400, 'active', '2025-12-22 17:02:25', 'prod_6949095872acd3.76852423.jpg');
 
 -- --------------------------------------------------------
 
@@ -188,10 +191,6 @@ CREATE TABLE `product_images` (
 --
 
 INSERT INTO `product_images` (`image_id`, `product_id`, `file_name`, `created_at`) VALUES
-(53, 27, 'prod_69284f748d2a67.71749706.jpg', '2025-11-27 13:17:40'),
-(54, 27, 'prod_69284f748d67f7.12419625.png', '2025-11-27 13:17:40'),
-(55, 27, 'prod_69284f748d8c75.82328596.jpg', '2025-11-27 13:17:40'),
-(56, 27, 'prod_69284f748daab2.21581787.jpg', '2025-11-27 13:17:40'),
 (57, 10, 'prod_6928526a06ecf6.07685991.jpg', '2025-11-27 13:30:18'),
 (58, 10, 'prod_6928526a0728a6.96159276.png', '2025-11-27 13:30:18'),
 (59, 10, 'prod_6928526a074920.08713322.jpg', '2025-11-27 13:30:18'),
@@ -215,13 +214,24 @@ INSERT INTO `product_images` (`image_id`, `product_id`, `file_name`, `created_at
 (84, 18, 'prod_69285dbce62ff2.42459013.jpg', '2025-11-27 14:18:36'),
 (85, 19, 'prod_69285dd83091d5.07450091.jpg', '2025-11-27 14:19:04'),
 (86, 19, 'prod_69285dd830c3b0.15167647.jpg', '2025-11-27 14:19:04'),
-(87, 20, 'prod_69285ded6d0a18.52698778.jpg', '2025-11-27 14:19:25'),
-(88, 20, 'prod_69285ded6d4242.46331491.jpg', '2025-11-27 14:19:25'),
-(89, 21, 'prod_692c5932d3b8d3.82176103.png', '2025-11-30 14:48:18'),
-(93, 25, 'prod_692d014fcad8f9.75325285.png', '2025-12-01 02:45:35'),
-(94, 26, 'prod_692d0331436745.09681248.jpg', '2025-12-01 02:53:37'),
-(95, 27, 'prod_692d039da86547.04684469.jpg', '2025-12-01 02:55:26'),
-(97, 29, 'prod_692d066b120715.22979806.jpg', '2025-12-01 03:07:23');
+(111, 32, 'prod_694905962f9942.77662798.jpg', '2025-12-22 08:47:18'),
+(112, 32, 'prod_694905962fb112.91641739.jpg', '2025-12-22 08:47:18'),
+(113, 33, 'prod_69490708605c06.96321332.jpg', '2025-12-22 08:53:28'),
+(114, 33, 'prod_69490708607501.40226009.jpg', '2025-12-22 08:53:28'),
+(115, 34, 'prod_694907aa60c336.37645771.jpg', '2025-12-22 08:56:10'),
+(116, 35, 'prod_694907f8733db2.45806795.jpg', '2025-12-22 08:57:28'),
+(117, 35, 'prod_694907f8735703.19077968.jpg', '2025-12-22 08:57:28'),
+(118, 36, 'prod_6949085c57a160.39750210.jpg', '2025-12-22 08:59:08'),
+(119, 36, 'prod_6949085c57bb47.80306970.jpg', '2025-12-22 08:59:08'),
+(120, 36, 'prod_6949085c57ce54.46676348.jpg', '2025-12-22 08:59:08'),
+(121, 36, 'prod_6949085c57e8c1.19251328.jpg', '2025-12-22 08:59:08'),
+(122, 37, 'prod_6949090730f7d4.73261867.jpg', '2025-12-22 09:01:59'),
+(123, 37, 'prod_694909073110c1.29650645.jpg', '2025-12-22 09:01:59'),
+(124, 37, 'prod_69490907312514.29499317.jpg', '2025-12-22 09:01:59'),
+(125, 37, 'prod_69490907313b48.04557902.jpg', '2025-12-22 09:01:59'),
+(132, 38, 'prod_6949095872acd3.76852423.jpg', '2025-12-22 09:03:20'),
+(133, 38, 'prod_6949095872cb17.56108321.jpg', '2025-12-22 09:03:20'),
+(134, 38, 'prod_6949095872dfb1.37767757.jpg', '2025-12-22 09:03:20');
 
 -- --------------------------------------------------------
 
@@ -250,7 +260,7 @@ CREATE TABLE `users` (
 INSERT INTO `users` (`user_id`, `username`, `password`, `gmail`, `phone`, `role`, `created_at`, `profile_image`, `verified`, `verification_token`, `reset_token`) VALUES
 (1, 'vellan', '$2y$10$kRl27mBeXgqDJ0we6/P31etcM7BOOOZzVotpIMdAcrU105rgW2m3S', 'vellan@gmail.com', '0123456789', 'admin', '2025-10-10 21:56:33', 'vellan.jpg', 1, NULL, NULL),
 (3, 'customer01', '$2y$10$Oc3WZPHCmVm.z4GWERL86./yj.Y4lD8MCAixcYBvbtqMsjknYThD.', 'bing@gmail.com', '0171234567', 'customer', '2025-10-10 21:57:04', '', 1, NULL, NULL),
-(5, 'marcusfartsalot', '$2y$10$xC/nJiakvIrWNpABKHylGeMgq7kRQi0XZDHfwO1nniNxQlMCy.68m', 'marcus@gmail.com', '0171234567', 'customer', '2025-12-01 12:10:37', 'user_692d153d9ff5e7.88801598.jpg', 1, NULL, NULL);
+(5, 'marcusfartsalot', '$2y$10$xC/nJiakvIrWNpABKHylGeMgq7kRQi0XZDHfwO1nniNxQlMCy.68m', 'marcus@gmail.com', '0171234567', 'admin', '2025-12-01 12:10:37', '1766396790_Use Case SRS-CRM.drawio (3).png', 1, NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -429,7 +439,45 @@ INSERT INTO `user_actions` (`action_id`, `user_id`, `action_type`, `description`
 (156, 1, 'place_order', 'Placed Order #50 via cod', '2025-12-20 04:16:37'),
 (157, 1, 'place_order', 'Placed Order #51 via stripe', '2025-12-20 04:17:00'),
 (158, 1, 'Update Order', 'Updated order ID: 51 to status: completed (Payment: paid)', '2025-12-20 04:19:57'),
-(159, 1, 'Update Order', 'Updated order ID: 50 to status: completed (Payment: paid)', '2025-12-20 04:20:06');
+(159, 1, 'Update Order', 'Updated order ID: 50 to status: completed (Payment: paid)', '2025-12-20 04:20:06'),
+(160, 1, 'add', 'Added new product ID: 31', '2025-12-22 16:02:05'),
+(161, 1, 'delete', 'Deleted product ID: 31', '2025-12-22 16:20:57'),
+(162, 1, 'update', 'Updated product ID: 29', '2025-12-22 16:21:09'),
+(163, 1, 'update', 'Updated product ID: 12', '2025-12-22 16:27:02'),
+(164, 1, 'update', 'Updated product ID: 13', '2025-12-22 16:28:02'),
+(165, 1, 'update', 'Updated product ID: 13', '2025-12-22 16:28:37'),
+(166, 1, 'update', 'Updated product ID: 14', '2025-12-22 16:29:15'),
+(167, 1, 'update', 'Updated product ID: 15', '2025-12-22 16:34:19'),
+(168, 1, 'update', 'Updated product ID: 16', '2025-12-22 16:34:35'),
+(169, 1, 'update', 'Updated product ID: 17', '2025-12-22 16:35:31'),
+(170, 1, 'update', 'Updated product ID: 18', '2025-12-22 16:36:45'),
+(171, 1, 'update', 'Updated product ID: 19', '2025-12-22 16:37:38'),
+(172, 1, 'update', 'Updated product ID: 20', '2025-12-22 16:37:54'),
+(173, 1, 'update', 'Updated product ID: 20', '2025-12-22 16:40:06'),
+(174, 1, 'update', 'Updated product ID: 20', '2025-12-22 16:40:56'),
+(175, 1, 'delete', 'Deleted product ID: 20', '2025-12-22 16:44:22'),
+(176, 1, 'delete', 'Deleted product ID: 20', '2025-12-22 16:45:16'),
+(177, 1, 'add', 'Added new product ID: 32', '2025-12-22 16:46:13'),
+(178, 1, 'update', 'Updated product ID: 32', '2025-12-22 16:46:19'),
+(179, 1, 'update', 'Updated product ID: 32', '2025-12-22 16:46:28'),
+(180, 1, 'update', 'Updated product ID: 32', '2025-12-22 16:46:44'),
+(181, 1, 'update', 'Updated product ID: 32', '2025-12-22 16:47:18'),
+(182, 1, 'delete', 'Deleted product ID: 29', '2025-12-22 16:47:48'),
+(183, 1, 'delete', 'Deleted product ID: 27', '2025-12-22 16:47:52'),
+(184, 1, 'delete', 'Deleted product ID: 26', '2025-12-22 16:47:54'),
+(185, 1, 'delete', 'Deleted product ID: 21', '2025-12-22 16:47:58'),
+(186, 1, 'delete', 'Deleted product ID: 25', '2025-12-22 16:48:01'),
+(187, 1, 'add', 'Added new product ID: 33', '2025-12-22 16:53:28'),
+(188, 1, 'add', 'Added new product ID: 34', '2025-12-22 16:56:10'),
+(189, 1, 'update', 'Updated product ID: 34', '2025-12-22 16:57:01'),
+(190, 1, 'add', 'Added new product ID: 35', '2025-12-22 16:57:28'),
+(191, 1, 'add', 'Added new product ID: 36', '2025-12-22 16:59:08'),
+(192, 1, 'add', 'Added new product ID: 37', '2025-12-22 17:01:59'),
+(193, 1, 'add', 'Added new product ID: 38', '2025-12-22 17:02:25'),
+(194, 1, 'update', 'Updated product ID: 38', '2025-12-22 17:02:37'),
+(195, 1, 'update', 'Updated product ID: 38', '2025-12-22 17:03:20'),
+(196, 1, 'place_order', 'Placed Order #52 via cod', '2025-12-22 17:17:24'),
+(197, 1, 'update', 'Updated user ID: 5', '2025-12-22 17:46:30');
 
 -- --------------------------------------------------------
 
@@ -534,7 +582,7 @@ ALTER TABLE `wishlist`
 -- AUTO_INCREMENT for table `banners`
 --
 ALTER TABLE `banners`
-  MODIFY `banner_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `banner_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
 
 --
 -- AUTO_INCREMENT for table `carts`
@@ -546,31 +594,31 @@ ALTER TABLE `carts`
 -- AUTO_INCREMENT for table `cart_items`
 --
 ALTER TABLE `cart_items`
-  MODIFY `cart_item_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=126;
+  MODIFY `cart_item_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=128;
 
 --
 -- AUTO_INCREMENT for table `orders`
 --
 ALTER TABLE `orders`
-  MODIFY `order_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=52;
+  MODIFY `order_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=53;
 
 --
 -- AUTO_INCREMENT for table `order_items`
 --
 ALTER TABLE `order_items`
-  MODIFY `order_item_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=99;
+  MODIFY `order_item_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=100;
 
 --
 -- AUTO_INCREMENT for table `products`
 --
 ALTER TABLE `products`
-  MODIFY `product_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=31;
+  MODIFY `product_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=39;
 
 --
 -- AUTO_INCREMENT for table `product_images`
 --
 ALTER TABLE `product_images`
-  MODIFY `image_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=99;
+  MODIFY `image_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=135;
 
 --
 -- AUTO_INCREMENT for table `users`
@@ -582,7 +630,7 @@ ALTER TABLE `users`
 -- AUTO_INCREMENT for table `user_actions`
 --
 ALTER TABLE `user_actions`
-  MODIFY `action_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=160;
+  MODIFY `action_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=198;
 
 --
 -- AUTO_INCREMENT for table `wishlist`
