@@ -40,15 +40,19 @@ if (is_post() && isset($_POST['update'])) {
     if ($password !== '' && $password !== $confirm) {
         temp('error', 'Passwords do not match!');
     } else {
-        // Update main details
+        // Build base SQL and params
+        $params = [$username, $gmail, $phone, $role, $userID];
+        $sql = "UPDATE users SET username=?, gmail=?, phone=?, role=? WHERE user_id=?";
+
+        // If password provided, extend SQL and params
         if ($password !== '') {
             $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
-            $update_user = $conn->prepare("UPDATE users SET username=?, gmail=?, phone=?, password=?, role=? WHERE user_id=?");
-            $update_user->execute([$username, $gmail, $phone, $hashedPassword, $role, $userID]);
-        } else {
-            $update_user = $conn->prepare("UPDATE users SET username=?, gmail=?, phone=?, role=? WHERE user_id=?");
-            $update_user->execute([$username, $gmail, $phone, $role, $userID]);
+            $sql = "UPDATE users SET username=?, gmail=?, phone=?, password=?, role=? WHERE user_id=?";
+            $params = [$username, $gmail, $phone, $hashedPassword, $role, $userID];
         }
+
+        $update_user = $conn->prepare($sql);
+        $update_user->execute($params);
 
         // Handle profile image upload
         if (!empty($_FILES['profile_image']['name'])) {
@@ -69,7 +73,6 @@ if (is_post() && isset($_POST['update'])) {
 
         log_user_action($conn, $admin_id, "update", "Updated user ID: " . $userID);
 
-
         temp('info', 'User updated successfully!');
         redirect('admin_crud_customer.php');
         exit;
@@ -77,14 +80,12 @@ if (is_post() && isset($_POST['update'])) {
 }
 ?>
 
-
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <title>Update User</title>
-
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css">
     <link rel="stylesheet" href="<?= BASE_URL ?>css/edit_profile.css">
 </head>
@@ -149,13 +150,11 @@ if (is_post() && isset($_POST['update'])) {
                     <div class="input-group">
                         <?php
                         $roles = [
-                            'admin' => 'Admin',
-                            'customer' => 'Customer'
+                            'admin',
+                            'customer'
                         ];
-                        html_select('role', $roles, null, "required");
-
-                        // Pre-fill with current role
-                        $GLOBALS['role'] = $user['role'];
+                        // Pre-fill with the user's actual role from DB
+                        html_select('role', $roles, $user['role'], "required");
                         ?>
                     </div>
                 </div>
@@ -179,7 +178,6 @@ if (is_post() && isset($_POST['update'])) {
                 </div>
             </form>
         </div>
-
     </section>
 </body>
 

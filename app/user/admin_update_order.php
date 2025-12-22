@@ -60,6 +60,10 @@ $fetch_orders = $conn->prepare("
 ");
 $fetch_orders->execute([$customer_id]);
 $orders = $fetch_orders->fetchAll(PDO::FETCH_ASSOC);
+
+$get_customer = $conn->prepare("SELECT username FROM users WHERE user_id = ?");
+$get_customer->execute([$customer_id]);
+$customer = $get_customer->fetch(PDO::FETCH_ASSOC);
 ?>
 
 <!DOCTYPE html>
@@ -83,7 +87,7 @@ $orders = $fetch_orders->fetchAll(PDO::FETCH_ASSOC);
          <?php endif; ?>
 
          <div class="product-header">
-            <h3><?= htmlspecialchars($orders[0]['username'] ?? 'Unknown'); ?> Orders</h3>
+            <h3><?= htmlspecialchars($customer['username'] ?? 'Unknown'); ?> Orders</h3>
             <a href="admin_crud_customer.php" class="popup-trigger" style="background:#333;">Go Back</a>
          </div>
 

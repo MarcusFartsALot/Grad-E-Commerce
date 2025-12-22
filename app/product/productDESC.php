@@ -37,15 +37,15 @@ if (isset($_POST['add_to_cart'])) {
             $new_qty = $existing['quantity'] + $qty;
             $update_item = $conn->prepare("UPDATE cart_items SET quantity = ? WHERE cart_id = ? AND product_id = ?");
             $update_item->execute([$new_qty, $cart_id, $product_id]);
-            
+
             temp('success', 'Cart updated successfully!');
         } else {
             $insert_item = $conn->prepare("INSERT INTO cart_items (cart_id, product_id, quantity) VALUES (?, ?, ?)");
             $insert_item->execute([$cart_id, $product_id, $qty]);
-            
+
             temp('success', 'Added to cart successfully!');
         }
-        
+
         // Refresh Page
         header("Location: " . $_SERVER['REQUEST_URI']);
         exit;
@@ -58,9 +58,9 @@ $product_id = req('product_id');
 
 if (isset($_POST['wishlist_action']) && $user_id) {
     // Clear buffer to ensure clean JSON response
-    ob_clean(); 
-    
-    $action = $_POST['wishlist_action']; 
+    ob_clean();
+
+    $action = $_POST['wishlist_action'];
     $msg = "";
 
     if ($action === 'add') {
@@ -79,7 +79,7 @@ if (isset($_POST['wishlist_action']) && $user_id) {
 
     //  Return JSON response for JS to handle
     echo json_encode(['status' => 'success', 'message' => $msg]);
-    exit; 
+    exit;
 }
 
 // 3. FETCH PRODUCT DATA
@@ -117,155 +117,158 @@ if ($user_id) {
 </head>
 
 <body>
+    <div>
+        <div class="gallery-wrapper">
+            <div class="IMG">
+                <div class="main-img-box">
+                    <span class="arrow left-arrow" onclick="prevImg()">❮</span>
+                    <img id="mainImage" src="<?= BASE_URL ?>images/products/<?= $images[0]['file_name'] ?>">
+                    <span class="arrow right-arrow" onclick="nextImg()">❯</span>
+                </div>
 
-<div class="gallery-wrapper">
-    <div class="IMG">
-        <div class="main-img-box">
-            <span class="arrow left-arrow" onclick="prevImg()">❮</span>
-            <img id="mainImage" src="<?= BASE_URL ?>images/products/<?= $images[0]['file_name'] ?>">
-            <span class="arrow right-arrow" onclick="nextImg()">❯</span>
-        </div>
-
-        <div class="thumbnail-list">
-                <?php foreach ($images as $i => $img): ?>
-                    <img src="<?= BASE_URL ?>images/products/<?= $img['file_name'] ?>"
-                        class="thumb <?= $i == 0 ? 'active' : '' ?>" onclick="showImg(<?= $i ?>)">
-                <?php endforeach; ?>
+                <div class="thumbnail-list">
+                    <?php foreach ($images as $i => $img): ?>
+                        <img src="<?= BASE_URL ?>images/products/<?= $img['file_name'] ?>"
+                            class="thumb <?= $i == 0 ? 'active' : '' ?>" onclick="showImg(<?= $i ?>)">
+                    <?php endforeach; ?>
+                </div>
             </div>
-    </div>
 
-    <div class="product-info">
-        <div style="display : flex; justify-content: space-between; margin-bottom: 10px;">
-            <h2><?= htmlspecialchars($product['name']); ?></h2>
-            <button type="button" class="wishlist-btn" id="wishlistBtn">
-                <i class="fa-heart <?= $in_wishlist ? 'fa-solid active' : 'fa-regular' ?>"></i>
-            </button>
-        </div>
-        <p><strong>Category:</strong> <?= htmlspecialchars($product['category']); ?></p>
-        <p><strong>Description:</strong> <?= htmlspecialchars($product['description']); ?></p>
-        <p><strong>Price:</strong> RM <?= htmlspecialchars(number_format($product['price'], 2)); ?></p>
-        <p><strong>Stock:</strong> <?= htmlspecialchars($product['stock']); ?></p>
-                
-        <form method="POST" class="cart-form">
-                <input type="hidden" name="product_id" value="<?= $product['product_id']; ?>">
+            <div class="product-info">
+                <div style="display : flex; justify-content: space-between; margin-bottom: 10px;">
+                    <h2><?= htmlspecialchars($product['name']); ?></h2>
+                    <button type="button" class="wishlist-btn" id="wishlistBtn">
+                        <i class="fa-heart <?= $in_wishlist ? 'fa-solid active' : 'fa-regular' ?>"></i>
+                    </button>
+                </div>
+                <p><strong>Category:</strong> <?= htmlspecialchars($product['category']); ?></p>
+                <p><strong>Description:</strong> <?= htmlspecialchars($product['description']); ?></p>
+                <p><strong>Price:</strong> RM <?= htmlspecialchars(number_format($product['price'], 2)); ?></p>
+                <p><strong>Stock:</strong> <?= htmlspecialchars($product['stock']); ?></p>
 
-                <div>
-                    <div class="qty-box">
-                        <button type="button" class="qty-btn" onclick="decreaseQty()">-</button>
-                        <input type="number" name="qty" id="qtyInput" value="1" min="1" max="<?= $product['stock']; ?>">
-                        <button type="button" class="qty-btn" onclick="increaseQty()">+</button>
+                <form method="POST" class="cart-form">
+                    <input type="hidden" name="product_id" value="<?= $product['product_id']; ?>">
+
+                    <div>
+                        <div class="qty-box">
+                            <button type="button" class="qty-btn" onclick="decreaseQty()">-</button>
+                            <input type="number" name="qty" id="qtyInput" value="1" min="1"
+                                max="<?= $product['stock']; ?>">
+                            <button type="button" class="qty-btn" onclick="increaseQty()">+</button>
+                        </div>
                     </div>
-                </div>
+
+                    <div>
+                        <button type="submit" name="add_to_cart" class="add-cart-btn">Add to Cart</button>
+                    </div>
+                </form>
 
                 <div>
-                    <button type="submit" name="add_to_cart" class="add-cart-btn">Add to Cart</button>
+                    <a href="<?= BASE_URL ?>product/view_products.php" class="back-btn">Back to Products</a>
                 </div>
-            </form>
+            </div>
+        </div>
 
-         <a href="<?= BASE_URL ?>product/view_products.php" class="back-btn">← Back</a>
-            
-    </div>
-</div>
+        <script>
+            let images = [
+                <?php foreach ($images as $img): ?> "<?= BASE_URL ?>images/products/<?= $img['file_name'] ?>",
+                <?php endforeach; ?>
+            ];
 
-<script>
-        let images = [
-            <?php foreach ($images as $img): ?> "<?= BASE_URL ?>images/products/<?= $img['file_name'] ?>",
-            <?php endforeach; ?>
-        ];
-        
-        let current = 0;
+            let current = 0;
 
-        function showImg(i) {
-            current = i;
-            document.getElementById("mainImage").src = images[i];
-            updateActive();
-        }
+            function showImg(i) {
+                current = i;
+                document.getElementById("mainImage").src = images[i];
+                updateActive();
+            }
 
-        function prevImg() {
-            current = (current > 0) ? current - 1 : images.length - 1;
-            document.getElementById("mainImage").src = images[current];
-            updateActive();
-        }
+            function prevImg() {
+                current = (current > 0) ? current - 1 : images.length - 1;
+                document.getElementById("mainImage").src = images[current];
+                updateActive();
+            }
 
-        function nextImg() {
-            current = (current < images.length - 1) ? current + 1 : 0;
-            document.getElementById("mainImage").src = images[current];
-            updateActive();
-        }
+            function nextImg() {
+                current = (current < images.length - 1) ? current + 1 : 0;
+                document.getElementById("mainImage").src = images[current];
+                updateActive();
+            }
 
-        function updateActive() {
-            let thumbs = document.querySelectorAll(".thumb");
-            thumbs.forEach(t => t.classList.remove("active"));
-            thumbs[current].classList.add("active");
-        }
+            function updateActive() {
+                let thumbs = document.querySelectorAll(".thumb");
+                thumbs.forEach(t => t.classList.remove("active"));
+                thumbs[current].classList.add("active");
+            }
 
-        function increaseQty() {
-            let input = document.getElementById("qtyInput");
-            let max = parseInt(input.max);
-            if (input.value < max) input.value = parseInt(input.value) + 1;
-        }
+            function increaseQty() {
+                let input = document.getElementById("qtyInput");
+                let max = parseInt(input.max);
+                if (input.value < max) input.value = parseInt(input.value) + 1;
+            }
 
-        function decreaseQty() {
-            let input = document.getElementById("qtyInput");
-            if (input.value > 1) input.value = parseInt(input.value) - 1;
-        }
+            function decreaseQty() {
+                let input = document.getElementById("qtyInput");
+                if (input.value > 1) input.value = parseInt(input.value) - 1;
+            }
 
-// --- Wishlist Toggle with SweetAlert ---
-document.getElementById('wishlistBtn').addEventListener('click', function(){
-    let heart = this.querySelector('i');
-    // Determine action based on current class
-    let action = heart.classList.contains('fa-solid') ? 'remove' : 'add';
+            // --- Wishlist Toggle with SweetAlert ---
+            document.getElementById('wishlistBtn').addEventListener('click', function () {
+                let heart = this.querySelector('i');
+                // Determine action based on current class
+                let action = heart.classList.contains('fa-solid') ? 'remove' : 'add';
 
-    if (!<?= $user_id ? 'true' : 'false' ?>) {
-        swal('Login Required', 'Please log in to use wishlist.', 'warning');
-        return;
-    }
+                if (!<?= $user_id ? 'true' : 'false' ?>) {
+                    swal('Login Required', 'Please log in to use wishlist.', 'warning');
+                    return;
+                }
 
-    // AJAX request
-    let xhr = new XMLHttpRequest();
-    xhr.open("POST", "", true);
-    xhr.setRequestHeader("Content-type","application/x-www-form-urlencoded");
-    xhr.onload = function(){
-        if(xhr.status===200){
-            //  Parse JSON response from PHP
-            let response = JSON.parse(xhr.responseText);
+                // AJAX request
+                let xhr = new XMLHttpRequest();
+                xhr.open("POST", "", true);
+                xhr.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
+                xhr.onload = function () {
+                    if (xhr.status === 200) {
+                        //  Parse JSON response from PHP
+                        let response = JSON.parse(xhr.responseText);
 
-            // Toggle Icon Visuals
-            heart.classList.toggle('fa-solid');
-            heart.classList.toggle('fa-regular');
-            heart.classList.toggle('active');
+                        // Toggle Icon Visuals
+                        heart.classList.toggle('fa-solid');
+                        heart.classList.toggle('fa-regular');
+                        heart.classList.toggle('active');
 
-            //  Show SweetAlert Message (Mimics temp function)
-            swal({
-                title: action === 'add' ? "Wishlist" : "Removed",
-                text: response.message,
-                icon: "success",
-                buttons: false,
-                timer: 1500 // Auto close after 1.5 seconds for better UX
+                        //  Show SweetAlert Message (Mimics temp function)
+                        swal({
+                            title: action === 'add' ? "Wishlist" : "Removed",
+                            text: response.message,
+                            icon: "success",
+                            buttons: false,
+                            timer: 1500 // Auto close after 1.5 seconds for better UX
+                        });
+                    }
+                };
+                xhr.send("wishlist_action=" + action + "&product_id=<?= $product_id ?>");
             });
-        }
-    };
-    xhr.send("wishlist_action="+action+"&product_id=<?= $product_id ?>");
-});
-</script>
+        </script>
 
-<?php include '../footer.php'; ?>
+        <?php include '../footer.php'; ?>
 
-<?php if ($msg = temp('success')): ?>
-    <script>
-        swal({ title: "Success", text: "<?= $msg ?>", icon: "success", button: "OK" });
-    </script>
-<?php endif; ?>
+        <?php if ($msg = temp('success')): ?>
+            <script>
+                swal({ title: "Success", text: "<?= $msg ?>", icon: "success", button: "OK" });
+            </script>
+        <?php endif; ?>
 
-<?php if ($msg = temp('warning')): ?>
-    <script>
-        swal({ title: "Warning", text: "<?= $msg ?>", icon: "warning", button: "OK" });
-    </script>
-<?php endif; ?>
+        <?php if ($msg = temp('warning')): ?>
+            <script>
+                swal({ title: "Warning", text: "<?= $msg ?>", icon: "warning", button: "OK" });
+            </script>
+        <?php endif; ?>
 
 </body>
+
 </html>
 
-<?php 
-ob_end_flush(); 
+<?php
+ob_end_flush();
 ?>

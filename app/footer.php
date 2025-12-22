@@ -25,13 +25,10 @@
          <a href="home.php">Home</a>
       </li>
       <li>
-         <a href="manager_login.php">Manager</a>
-      </li>
-      <li>
          <a href="view_products.php">Products</a>
       </li>
    </ul>
    <p class="copyright">
-      Copyright ©2025 MBV. All rights Reserved | Website <a href="home.php">MBV</a>
+      Copyright ©2025 NaBeGrad. All rights Reserved | Website <a href="<?= BASE_URL ?>home.php">NaBeGrad</a>
    </p>
 </footer>
