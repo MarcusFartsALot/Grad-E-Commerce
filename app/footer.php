@@ -22,10 +22,10 @@
 
    <ul class="list">
       <li>
-         <a href="home.php">Home</a>
+         <a href="http://localhost/PHPASS/app/home.php">Home</a>
       </li>
       <li>
-         <a href="view_products.php">Products</a>
+         <a href="http://localhost/PHPASS/app/product/view_products.php">Products</a>
       </li>
    </ul>
    <p class="copyright">
