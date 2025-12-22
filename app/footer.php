@@ -1,13 +1,13 @@
 <footer class="footer">
    <div class="wrapper">
       <div class="button">
-         <a href="https://www.instagram.com/bingxian112/">
+         <a target="_blank" href="https://www.instagram.com/tarumt.official/">
             <div class="icons"><i class="fa-brands fa-instagram"></i></div>
             <span>Instagram</span>
          </a>
       </div>
       <div class="button">
-         <a href="https://mail.google.com/mail/?view=cm&fs=1&to=bingxian1112@gmail.com">
+         <a target="_blank" href="https://mail.google.com/mail/?view=cm&fs=1&to=bingxian1112@gmail.com">
             <div class="icons"><i class="fa-solid fa-envelope"></i></div>
             <span>Email Us</span>
          </a>
