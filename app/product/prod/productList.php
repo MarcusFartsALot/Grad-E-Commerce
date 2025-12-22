@@ -2,73 +2,80 @@
 include '../../user/employees_sidebar.php';
 require_once '../../lib/SimplePager.php';
 
+// 1. GET THE INPUTS - 新增排序相关参数获取
 $page = req('page', 1);
 $name = req('name');
 $category = req('category');
+$min_price = req('min_price');
+$max_price = req('max_price');
+// 新增：获取排序字段和方向（默认按 product_id 升序）
+$sort = req('sort', 'product_id');
+$dir = req('dir', 'asc');
 
-$query = "SELECT * FROM products WHERE name LIKE ? AND (category = ? OR ?)";
-$params = ["%$name%", $category, $category == null];
+// 2. PREPARE VARIABLES FOR DATABASE (Leave the original variables alone!)
+$sql_category = ($category == '') ? 'All' : $category;
+$sql_min = ($min_price == '') ? 0 : $min_price;
+$sql_max = ($max_price == '') ? 99999999 : $max_price;
 
+// 新增：排序字段白名单（防止SQL注入，仅允许指定字段排序）
+$allowed_sort_fields = [
+   'product_id' => 'Product ID',
+   'name' => 'Name',
+   'category' => 'Category',
+   'price' => 'Price',
+   'stock' => 'Stock',
+   'status' => 'Status',
+   'created_at' => 'Created At'
+];
 
-// Pass PDO object to SimplePager
+// 新增：验证排序字段和方向（安全防护）
+if (!array_key_exists($sort, $allowed_sort_fields)) {
+   $sort = 'product_id'; // 非法字段时默认按 product_id 排序
+}
+if (!in_array($dir, ['asc', 'desc'])) {
+   $dir = 'asc'; // 非法方向时默认升序
+}
+
+// 3. ONE SINGLE QUERY - 新增排序逻辑（替换原固定 ORDER BY）
+$query = "SELECT * FROM products 
+          WHERE name LIKE ? 
+          AND (category = ? OR ? = 'All') 
+          AND price >= ? 
+          AND price <= ?
+          ORDER BY $sort $dir"; // 动态排序：按选中字段和方向排序
+
+// 4. PARAMETERS (Use the "sql" variables here)
+$params = [
+   "%$name%",
+   $sql_category,
+   $sql_category,
+   $sql_min,
+   $sql_max
+];
+
+// 5. RUN PAGER - 分页链接保留排序参数
 $p = new SimplePager($query, $params, '5', $page);
 $product_allData = $p->result;
 
-// --- FETCH ALL CATEGORIES FOR FILTER ---
+// 6. FETCH CATEGORIES
 $categories_stmt = $conn->prepare("SELECT DISTINCT category FROM products");
 $categories_stmt->execute();
 $categories = $categories_stmt->fetchAll(PDO::FETCH_COLUMN);
 
-// --- HANDLE SEARCH, CATEGORY & PRICE FILTER ---
-$search_query = $_GET['search'] ?? '';
-$selected_category = $_GET['category'] ?? '';
-$min_price = $_GET['min_price'] ?? '';
-$max_price = $_GET['max_price'] ?? '';
-
-// --- BUILD SQL DYNAMICALLY ---
-$sql = "SELECT * FROM products WHERE status='active'";
-$params = [];
-
-if ($search_query !== '') {
-   $sql .= " AND name LIKE ?";
-   $params[] = '%' . $search_query . '%';
-}
-
-if ($selected_category !== '' && $selected_category !== 'all') {
-   $sql .= " AND category = ?";
-   $params[] = $selected_category;
-}
-
-if ($min_price !== '' && is_numeric($min_price)) {
-   $sql .= " AND price >= ?";
-   $params[] = $min_price;
-}
-
-if ($max_price !== '' && is_numeric($max_price)) {
-   $sql .= " AND price <= ?";
-   $params[] = $max_price;
-}
-
-$select_products = $conn->prepare($sql);
-$select_products->execute($params);
-
-
 auth("admin");
 
-// --- DELETE PRODUCT ---
+// --- DELETE PRODUCT ---（原代码不变）
 if (isset($_POST['delete'])) {
    $id = filter_var($_POST['product_id'], FILTER_SANITIZE_NUMBER_INT);
    $admin_id = $_SESSION['user_id'];
 
    try {
-      // Check if product exists
       $check_product = $conn->prepare("SELECT * FROM `products` WHERE product_id = ?");
       $check_product->execute([$id]);
 
       if ($check_product->rowCount() > 0) {
          $product = $check_product->fetch(PDO::FETCH_ASSOC);
 
-         // --- DELETE ALL LOCAL IMAGES ---
          $stmt_images = $conn->prepare("SELECT file_name FROM product_images WHERE product_id = ?");
          $stmt_images->execute([$id]);
          $images = $stmt_images->fetchAll(PDO::FETCH_ASSOC);
@@ -76,25 +83,21 @@ if (isset($_POST['delete'])) {
          foreach ($images as $img) {
             $img_path = '../prod/images/' . $img['file_name'];
             if (file_exists($img_path)) {
-               unlink($img_path); // delete the file
+               unlink($img_path);
             }
          }
 
-         // Delete image records from database
          $conn->prepare("DELETE FROM product_images WHERE product_id = ?")->execute([$id]);
 
-         log_user_action($conn, $admin_id, 'delete', 'Deleted product ID: ' . $product_id);
+         log_user_action($conn, $admin_id, 'delete', 'Deleted product ID: ' . $id); // 修复：原 $product_id 未定义，改为 $id
 
-         // Delete product
          $delete_product = $conn->prepare("DELETE FROM `products` WHERE product_id = ?");
          $delete_product->execute([$id]);
 
          temp('info', "Product '$id' and its images deleted successfully");
-
       } else {
          temp('info', "Product '$id' not found or already deleted");
       }
-
    } catch (PDOException $e) {
       if ($e->getCode() == '23000') {
          temp('info', "Cannot delete product '$id' because it is being used.");
@@ -106,13 +109,6 @@ if (isset($_POST['delete'])) {
    redirect('productList.php');
    exit();
 }
-
-
-
-// --- FETCH ALL PRODUCTS ---
-$fetch_products = $conn->prepare("SELECT * FROM `products` ORDER BY created_at DESC");
-$fetch_products->execute();
-$products = $fetch_products->fetchAll(PDO::FETCH_ASSOC);
 ?>
 
 <!DOCTYPE html>
@@ -127,6 +123,28 @@ $products = $fetch_products->fetchAll(PDO::FETCH_ASSOC);
    <link rel="stylesheet" href="<?= BASE_URL ?>css/crud_product.css">
    <link rel="stylesheet" href="<?= BASE_URL ?>css/pager.css">
    <link rel="stylesheet" href="<?= BASE_URL ?>css/search.css">
+   <!-- 新增：排序图标样式（升序▴/降序▾） -->
+   <style>
+      .table th a {
+         display: block;
+         color: inherit;
+         text-decoration: none;
+      }
+
+      .table th:hover {
+         background-color: #39393fff;
+      }
+
+      .table th a.asc::after {
+         content: ' ▴';
+         font-size: 0.8em;
+      }
+
+      .table th a.desc::after {
+         content: ' ▾';
+         font-size: 0.8em;
+      }
+   </style>
 </head>
 
 <body>
@@ -134,7 +152,7 @@ $products = $fetch_products->fetchAll(PDO::FETCH_ASSOC);
       <div class="section">
          <form class="search-bar" method="GET" action="">
             <?= html_search('name', '', "placeholder='Search by product name'") ?>
-            <?= html_select('category', array_combine($categories, $categories), 'All', "class='category-select'", $selected_category ?? '') ?>
+            <?= html_select('category', array_combine($categories, $categories), 'All', "class='category-select'", $category ?? '') ?>
             <?= html_number('min_price', $min_price ?? '', 0, '', 1, "placeholder='Min Price' id='min-price'") ?>
             <?= html_number('max_price', $max_price ?? '', 0, '', 1, "placeholder='Max Price' id='max-price'") ?>
             <button type="submit">Search</button>
@@ -146,21 +164,48 @@ $products = $fetch_products->fetchAll(PDO::FETCH_ASSOC);
             <?= $p->count ?> of <?= $p->item_count ?> product(s) |
             Page <?= $p->page ?> of <?= $p->page_count ?>
          </p>
-         <table>
+         <table class="table"> <!-- 新增：添加 .table 类用于排序样式 -->
             <thead>
                <tr>
+                  <!-- 固定不可排序：第1列 No. -->
                   <th>No.</th>
-                  <th>Product ID</th>
-                  <th>Image</th>
-                  <th>Name</th>
-                  <th>Category</th>
-                  <th>Description</th>
-                  <th>Price</th>
-                  <th>Stock</th>
-                  <th>Status</th>
-                  <th>Created At</th>
-                  <th>Update</th>
-                  <th>Delete</th>
+
+                     <!-- 可排序：第2列 Product ID -->
+                     <?php
+                     $sort_fields_step1 = ['product_id' => 'Product ID'];
+                     $href_params = "name=$name&category=$category&min_price=$min_price&max_price=$max_price&page=$page";
+                     table_headers($sort_fields_step1, $sort, $dir, $href_params);
+                     ?>
+
+                     <!-- 固定不可排序：第3列 Product Image -->
+                     <th>Product Image</th>
+
+                     <!-- 可排序：第4列 Name、第5列 Category -->
+                     <?php
+                     $sort_fields_step2 = [
+                        'name' => 'Name',
+                        'category' => 'Category'
+                     ];
+                     table_headers($sort_fields_step2, $sort, $dir, $href_params);
+                     ?>
+
+                     <!-- 固定不可排序：第6列 Description -->
+                     <th>Description</th>
+
+                        <!-- 可排序：第7列 Price、第8列 Stock、第9列 Status、第10列 Created At -->
+                        <?php
+                        $sort_fields_step3 = [
+                           'price' => 'Price',
+                           'stock' => 'Stock',
+                           'status' => 'Status',
+                           'created_at' => 'Created At'
+                        ];
+                        table_headers($sort_fields_step3, $sort, $dir, $href_params);
+                        ?>
+
+                        <!-- 固定不可排序：第11列 Update、第12列 Delete -->
+                        <th>Update</th>
+                        <th>Delete</th>
                </tr>
             </thead>
             <tbody>
@@ -189,8 +234,6 @@ $products = $fetch_products->fetchAll(PDO::FETCH_ASSOC);
                      <td><?= $product['created_at']; ?></td>
                      <td><button data-get="prod_update.php?pid=<?= $product['product_id']; ?>"
                            class="btn edit">Modify</button></td>
-
-
                      <td>
                         <form action="" method="POST">
                            <input type="hidden" name="product_id" value="<?= $product['product_id']; ?>">
@@ -202,22 +245,18 @@ $products = $fetch_products->fetchAll(PDO::FETCH_ASSOC);
                <?php endforeach; ?>
             </tbody>
          </table>
-         <?= $p->html("name=$name&category=$category") ?>
+         <!-- 关键修改：分页链接保留排序参数，确保分页后排序不重置 -->
+         <?= $p->html("name=$name&category=$category&min_price=$min_price&max_price=$max_price&sort=$sort&dir=$dir") ?>
       </div>
    </section>
 
    <?php if (!empty($_err)): ?>
       <script>
-         document.addEventListener('DOMContentLoaded', function () {
+         document.addEventListener('DOMContentLoaded', function() {
             document.getElementById('popup-overlay').style.display = 'flex';
          });
       </script>
    <?php endif; ?>
-
 </body>
 
 </html>
-
-<style>
-
-</style>
