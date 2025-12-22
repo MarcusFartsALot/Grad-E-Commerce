@@ -44,7 +44,7 @@ if (isset($_POST['update'])) {
 
     // IMAGE LOGIC START ------------------------------
 
-    $image_folder = __DIR__ . "/images/products/";  // product/prod/images/
+    $image_folder = __DIR__ . "../../images/products/";  // product/prod/images/
 
     if (!file_exists($image_folder)) {
         mkdir($image_folder, 0777, true);
@@ -61,7 +61,7 @@ if (isset($_POST['update'])) {
 
 
         // DELETE ALL OLD IMAGES (MAIN + EXTRA)
-        $image_folder = __DIR__ . "/images/";
+        $image_folder = "../../images/products/";
 
         // 1. DELETE EXTRA IMAGES FROM product_images TABLE
         $old_images = $conn->prepare("SELECT file_name FROM product_images WHERE product_id = ?");
