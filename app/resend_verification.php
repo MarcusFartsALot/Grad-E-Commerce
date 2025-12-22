@@ -71,6 +71,7 @@ if (is_post()) {
 <html>
 <head>
     <title>Resend Verification</title>
+    <link rel="stylesheet" href="<?= BASE_URL ?>css/resend_verify.css">
     <meta charset="UTF-8">
     
 </head>
