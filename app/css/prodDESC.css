@@ -6,6 +6,7 @@
     margin: 40px auto;
     padding: 20px;
     flex-wrap: wrap;
+    min-height: 65vh;
 }
 
 /* Image section */
