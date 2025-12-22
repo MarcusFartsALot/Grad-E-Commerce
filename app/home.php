@@ -101,8 +101,11 @@ try {
       </section>
    <?php endif; ?>
 
-   <?php include 'contact_us.php'; ?>
+   <section id="home-contact-section">
+      <?php include 'contact_us.php'; ?>
 
+   </section>
+   
    <?php include 'footer.php'; ?>
 
    <script src="https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.js"></script>

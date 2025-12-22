@@ -56,7 +56,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['send_message'])) {
 }
 ?>
 
-<link rel="stylesheet" href="contact_us.css">
+<link rel="stylesheet" href="<?= BASE_URL ?>css/contact_us.css">
 
 <div id="whole">
     <div id="contact_us_div">
