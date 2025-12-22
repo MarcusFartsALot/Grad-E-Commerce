@@ -154,8 +154,13 @@ if (is_post() && isset($_POST['update'])) {
                             'customer'
                         ];
                         // Pre-fill with the user's actual role from DB
-                        html_select('role', $roles, $user['role'], "required");
+                        // html_select('role', $roles, $user['role'], "required");
                         ?>
+                        <select name="role" required>
+                            <option value="admin" <?= $user['role'] === 'admin' ? 'selected' : '' ?>>Admin</option>
+                            <option value="customer" <?= $user['role'] === 'customer' ? 'selected' : '' ?>>Customer
+                            </option>
+                        </select>
                     </div>
                 </div>
 
