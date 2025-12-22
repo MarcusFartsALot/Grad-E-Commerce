@@ -2,22 +2,20 @@
 include '../../user/employees_sidebar.php';
 require_once '../../lib/SimplePager.php';
 
-// 1. GET THE INPUTS - 新增排序相关参数获取
 $page = req('page', 1);
 $name = req('name');
 $category = req('category');
 $min_price = req('min_price');
 $max_price = req('max_price');
-// 新增：获取排序字段和方向（默认按 product_id 升序）
+
 $sort = req('sort', 'product_id');
 $dir = req('dir', 'asc');
 
-// 2. PREPARE VARIABLES FOR DATABASE (Leave the original variables alone!)
 $sql_category = ($category == '') ? 'All' : $category;
 $sql_min = ($min_price == '') ? 0 : $min_price;
 $sql_max = ($max_price == '') ? 99999999 : $max_price;
 
-// 新增：排序字段白名单（防止SQL注入，仅允许指定字段排序）
+
 $allowed_sort_fields = [
    'product_id' => 'Product ID',
    'name' => 'Name',
@@ -28,23 +26,23 @@ $allowed_sort_fields = [
    'created_at' => 'Created At'
 ];
 
-// 新增：验证排序字段和方向（安全防护）
+
 if (!array_key_exists($sort, $allowed_sort_fields)) {
-   $sort = 'product_id'; // 非法字段时默认按 product_id 排序
+   $sort = 'product_id'; 
 }
 if (!in_array($dir, ['asc', 'desc'])) {
-   $dir = 'asc'; // 非法方向时默认升序
+   $dir = 'asc'; 
 }
 
-// 3. ONE SINGLE QUERY - 新增排序逻辑（替换原固定 ORDER BY）
+
 $query = "SELECT * FROM products 
           WHERE name LIKE ? 
           AND (category = ? OR ? = 'All') 
           AND price >= ? 
           AND price <= ?
-          ORDER BY $sort $dir"; // 动态排序：按选中字段和方向排序
+          ORDER BY $sort $dir";
 
-// 4. PARAMETERS (Use the "sql" variables here)
+
 $params = [
    "%$name%",
    $sql_category,
@@ -53,18 +51,16 @@ $params = [
    $sql_max
 ];
 
-// 5. RUN PAGER - 分页链接保留排序参数
+
 $p = new SimplePager($query, $params, '5', $page);
 $product_allData = $p->result;
 
-// 6. FETCH CATEGORIES
 $categories_stmt = $conn->prepare("SELECT DISTINCT category FROM products");
 $categories_stmt->execute();
 $categories = $categories_stmt->fetchAll(PDO::FETCH_COLUMN);
 
 auth("admin");
 
-// --- DELETE PRODUCT ---（原代码不变）
 if (isset($_POST['delete'])) {
    $id = filter_var($_POST['product_id'], FILTER_SANITIZE_NUMBER_INT);
    $admin_id = $_SESSION['user_id'];
@@ -123,27 +119,6 @@ if (isset($_POST['delete'])) {
    <link rel="stylesheet" href="<?= BASE_URL ?>css/crud_product.css">
    <link rel="stylesheet" href="<?= BASE_URL ?>css/pager.css">
    <link rel="stylesheet" href="<?= BASE_URL ?>css/search.css">
-   <style>
-      .table th a {
-         display: block;
-         color: inherit;
-         text-decoration: none;
-      }
-
-      .table th:hover {
-         background-color: #39393fff;
-      }
-
-      .table th a.asc::after {
-         content: ' ▴';
-         font-size: 0.8em;
-      }
-
-      .table th a.desc::after {
-         content: ' ▾';
-         font-size: 0.8em;
-      }
-   </style>
 </head>
 
 <body>
