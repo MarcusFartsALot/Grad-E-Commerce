@@ -80,22 +80,27 @@ if (is_post() && isset($_POST['login'])) {
             else {
                 $_SESSION['user_id'] = $user['user_id'];
                 $_SESSION['user_email'] = $user['gmail'];
-                $_SESSION['name'] = $user['full_name'] ?? $user['gmail'];
+                $_SESSION['name'] = $user['username'] ?? 'User';
                 $_SESSION['user_role'] = strtolower($user['role']);
                 $_SESSION['profile_image'] = $user['profile_image'] ?? 'default.jpg';
 
                 temp('info', "Welcome, $_SESSION[name]");
 
                 switch ($_SESSION['user_role']) {
-                    case 'admin': redirect(BASE_URL . 'user/employees_home.php'); break;
-                    case 'customer': redirect(BASE_URL . 'home.php'); break;
-                    default: $_err['password'] = 'Unauthorized role access';
+                    case 'admin':
+                        redirect(BASE_URL . 'user/employees_home.php');
+                        break;
+                    case 'customer':
+                        redirect(BASE_URL . 'home.php');
+                        break;
+                    default:
+                        $_err['password'] = 'Unauthorized role access';
                 }
             }
         }
         // No user found
         else {
-             temp('error', 'Email or password not matched!');
+            temp('error', 'Email or password not matched!');
         }
     }
 }
@@ -168,9 +173,6 @@ $_title = 'Login';
 
 <body>
     <div class="blur-bg-overlay"></div>
-    <div class="login-form">
-        <a class="close-btn" href="<?= BASE_URL ?>home.php"><i class="fa-solid fa-xmark"></i></a>
-    
     <div id="temp-msg" style="
         display:none;
         background:#ff4d4d;
@@ -179,10 +181,11 @@ $_title = 'Login';
         border-radius:5px;
         margin-bottom:15px;
         font-size:14px;
-    ">
+        ">
         <?= temp('error') ?? '' ?>
-</div>
-
+    </div>
+    <div class="login-form">
+        <a class="close-btn" href="<?= BASE_URL ?>home.php"><i class="fa-solid fa-xmark"></i></a>
 
         <!-- LOGIN FORM -->
         <div class="form-box login">

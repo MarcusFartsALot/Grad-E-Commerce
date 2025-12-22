@@ -181,17 +181,24 @@
 }
 
 .back-btn {
-   display: inline-block;
-   margin-top: 15px;
-   text-decoration: none;
-   color: #673ab7;
-   font-weight: bold;
-   font-size: 12px;
-   transition: transform 0.5s;
+
+
+    padding: 10px 20px;
+    margin-top: 15px;
+    text-decoration: none;
+    display: inline-block;
+    cursor: pointer;
+    background: #2c2c34;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: bold;
+    transition: 0.3s;
 }
 
 .back-btn:hover {
-   transform : translateX(-5px);
+        background: #3b3b44;
 }
 
 .wishlist-container {
@@ -220,9 +227,6 @@
     color: red;
     transform: scale(1.2);
 }
-
-
-
 
 
 /* Responsive: stack on small screens */

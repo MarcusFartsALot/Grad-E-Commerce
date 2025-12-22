@@ -8,7 +8,7 @@
     pointer-events: auto;
     max-width: 720px;
     background: #fff;
-    border: 1px solid #333;
+    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.08);
     transform: translate(-50%, -50%);
 }
 

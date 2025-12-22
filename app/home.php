@@ -85,9 +85,9 @@ try {
                      <img src="<?= BASE_URL ?>images/banners/<?= htmlspecialchars($banner['image_path']); ?>"
                         alt="<?= htmlspecialchars($banner['title']); ?>" class="image">
                      <div class="bg-info">
-                        <p>Banner Slide</p>
-                        <h1><?= htmlspecialchars($banner['title'] ?? 'Your Tagline Here'); ?></h1>
-                        <button>Get Started</button>
+                        <!-- <p>Banner Slide</p>
+                        <h1><?= htmlspecialchars($banner['title'] ?? 'Your Tagline Here'); ?></h1> -->
+                        <!-- <button>Get Started</button> -->
                      </div>
                   </div>
                <?php endforeach; ?>

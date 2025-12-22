@@ -123,8 +123,7 @@ if (isset($_POST['cancel'])) {
                         <h3><?= htmlspecialchars($item['product_name']); ?></h3>
                         <p>RM<?= number_format($item['price'], 2); ?> (x<?= $item['quantity']; ?>)</p>
                         <div class="links">
-                           <a href="view_product.php?id=<?= $item['product_id']; ?>">View Product</a> |
-                           <a href="#">Similar Product</a>
+                           <a href="view_products.php?id=<?= $item['product_id']; ?>">View Product</a>
                         </div>
                      </div>
                      <p class="product-price">RM<?= number_format($item['subtotal'], 2); ?></p>
